@@ -115,6 +115,8 @@ class AuthManager:
         username = str(username or "").strip()
         if not username:
             return "Veuillez entrer un identifiant"
+        if "/" in username:  # Il fait partie de l'adresse des routes /api/users/<identifiant>
+            return "L'identifiant ne doit pas contenir de « / »"
         if self.find(username):
             return f"L'identifiant « {username} » existe déjà"
         error = self._check_password(password)
