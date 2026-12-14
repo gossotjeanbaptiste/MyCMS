@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.4.2 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.4.3 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -38,7 +38,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `style.css` : généré par Tailwind, ne pas l'éditer à la main.
   - `highlight.css` : surlignage de la recherche, hors Tailwind.
   - `logo.png` : le logo carré de la page de connexion, l'image 256 px de `cms/icon/logo.ico`.
-  - `logo-wide.png` : le logo horizontal de l'en-tête (logos à gauche, « MyCMS » à droite).
+  - `logo-wide.png` : le logo horizontal de l'en-tête (symbole à gauche, « MyCMS » à droite).
 - `cms/web/src/` : sources Tailwind v4. `input.css` importe `theme.css` (couleurs) et `components/*.css` (une couche `@layer components` par fichier).
 - `cms/source/` : le code métier, importé par paquet (`from content.html.html_tree import parse`). Un sous-dossier par fonctionnalité, chacun avec son `__init__.py`.
   - `version.py` : `VERSION`, la version de MyCMS.
@@ -438,6 +438,13 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 ## Changements de la v2.4.2
 
 - **Plus de console noire dans l'exe** : trois `subprocess.run` lançaient `git` sans `CREATE_NO_WINDOW` (`safe.directory` à chaque action Git, URL GitHub Pages du sitemap, ajout des fichiers non suivis). Voir la règle « Pas de console pour les programmes lancés ».
+
+## Changements de la v2.4.3
+
+- **Nouveau logo**, un dessin propre à MyCMS : une page blanche au coin plié, avec un `</>` (chevrons sarcelle, barre corail), sur une tuile arrondie en dégradé sarcelle (`#0F766E` vers `#115E59`). Les logos Python et Git ne sont plus utilisés, et leur crédit est retiré du README.
+  - Le même dessin sert à toutes les tailles de `logo.ico` (16 à 256 px), sans texte.
+  - `logo-wide.png` (393 × 128) : la page à gauche, puis « My » en blanc et « CMS » en corail (`#FB7185`), en Segoe UI Black, sur la même tuile.
+  - Les sections v2.0.5, v2.1.8 et v2.1.9 décrivent l'ancien logo. La façon de régénérer `logo.png` à partir de l'icône ne change pas.
 
 ## Tests
 
