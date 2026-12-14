@@ -48,6 +48,13 @@ def test_links_are_resolved_like_a_browser(site):
         (1, "Fichier introuvable : page/")]
 
 
+def test_wrong_case_is_reported(site):
+    """Windows trouve Style/Style.CSS, GitHub Pages non : le lien serait cassé en ligne"""
+    assert messages(check_page(site, "index.html", '<link href="Style/Style.CSS"> <a href="%2E%2E/%2E%2E/x">x</a>')) == [
+        (1, "Majuscules différentes du vrai fichier (style/style.css) : Style/Style.CSS"),
+        (1, "Fichier introuvable : %2E%2E/%2E%2E/x")]
+
+
 def test_test_site_has_no_problem(site):
     pages = ["index.html", "page/formations.html",
              "page/financement.html", "page/mentions.html"]
