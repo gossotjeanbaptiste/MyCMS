@@ -6,17 +6,27 @@ Une page est en ligne quand le site renvoie exactement le contenu du fichier loc
 """
 
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 TIMEOUT = 10
 
 
+def encoded(url):
+    """Adresse utilisable par urllib : accents et espaces encodés (« Auto-école » → « Auto-%C3%A9cole »),
+    ce qui est déjà encodé (%20…) est gardé tel quel. Le nom de domaine n'est pas touché (urllib gère les accents)"""
+    parts = urllib.parse.urlsplit(url)
+    keep = "/:@!$&'()*+,;=%~?"
+    return urllib.parse.urlunsplit(parts._replace(path=urllib.parse.quote(parts.path, safe=keep),
+                                                  query=urllib.parse.quote(parts.query, safe=keep)))
+
+
 def fetch(url):
     """Contenu d'une adresse, sans cache (None si le site ne répond pas)"""
     separator = "&" if "?" in url else "?"
     try:
-        request = urllib.request.Request(f"{url}{separator}mycms={int(time.time())}",
+        request = urllib.request.Request(f"{encoded(url)}{separator}mycms={int(time.time())}",
                                          headers={"Cache-Control": "no-cache", "User-Agent": "MyCMS"})
         with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
             return response.read()

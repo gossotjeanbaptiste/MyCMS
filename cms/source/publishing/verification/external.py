@@ -16,6 +16,7 @@ from pathlib import Path
 
 from content.html.html_tree import parse
 from publishing.verification.checks import LINK_ATTRIBUTES, _problem, _walk
+from publishing.verification.online import encoded
 
 TIMEOUT = 10
 WORKERS = 8
@@ -50,7 +51,7 @@ def collect(repo_path, pages):
 
 
 def _request(url, method):
-    request = urllib.request.Request(url, method=method, headers=HEADERS)
+    request = urllib.request.Request(encoded(url), method=method, headers=HEADERS)
     with urllib.request.urlopen(request, timeout=TIMEOUT):
         pass
 
