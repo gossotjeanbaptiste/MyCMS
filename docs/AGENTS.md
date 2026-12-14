@@ -94,6 +94,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - on ne retire pas le gras d'un élément qui est lui-même un `<strong>` ou qui est gras via le CSS : un message l'explique à l'utilisateur.
 - **Python modifié = serveur à relancer.** Flask ne recharge pas le code. Le JS et le CSS sont relus au F5. Si le JS reçoit une réponse d'un serveur obsolète, il affiche un message pour relancer.
 - **Emojis dans la console** : ils plantent sur une console non UTF-8. Le logger et les scripts de compilation sont protégés contre ça ; garder cette protection.
+- **Pas de console pour les programmes lancés** : l'exe n'en a pas, et chaque `git` ou `icacls` lancé par `subprocess.run` ou `Popen` en ouvrirait une. Passer `creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)` (un test le vérifie). GitPython le fait déjà pour ses propres commandes.
 - **200 lignes au plus par fichier**, Python, JS, HTML et CSS. Au-delà, découper par fonctionnalité, dans un sous-dossier si besoin.
 - **Pas de variable globale.**
   - Python : pas de `global` ni d'état modifiable au niveau d'un module. L'état vit dans une instance : `Services`, ou une classe comme `FolderPicker`. Seules les constantes en MAJUSCULES et les blueprints `bp` restent au niveau du module.
