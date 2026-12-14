@@ -38,7 +38,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `style.css` : généré par Tailwind, ne pas l'éditer à la main.
   - `highlight.css` : surlignage de la recherche, hors Tailwind.
   - `logo.png` : le logo carré de la page de connexion, l'image 256 px de `cms/icon/logo.ico`.
-  - `logo-wide.png` : le logo horizontal de l'en-tête (logos à gauche, « MyCMS » à droite).
+  - `logo-wide.png` : le logo horizontal de l'en-tête (symbole à gauche, « MyCMS » à droite).
 - `cms/web/src/` : sources Tailwind v4. `input.css` importe `theme.css` (couleurs) et `components/*.css` (une couche `@layer components` par fichier).
 - `cms/source/` : le code métier, importé par paquet (`from content.html.html_tree import parse`). Un sous-dossier par fonctionnalité, chacun avec son `__init__.py`.
   - `version.py` : `VERSION`, la version de MyCMS.
@@ -438,6 +438,13 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 ## Changements de la v2.4.2
 
 - **Plus de console noire dans l'exe** : trois `subprocess.run` lançaient `git` sans `CREATE_NO_WINDOW` (`safe.directory` à chaque action Git, URL GitHub Pages du sitemap, ajout des fichiers non suivis). Voir la règle « Pas de console pour les programmes lancés ».
+
+## Changements de la v2.4.3
+
+- **Nouveau logo**, un dessin propre à MyCMS : une page blanche au coin plié, avec un `</>` (chevrons sarcelle, barre corail), sur une tuile arrondie en dégradé sarcelle (`#0F766E` vers `#115E59`). Les logos Python et Git ne sont plus utilisés, et leur crédit est retiré du README.
+  - Le même dessin sert à toutes les tailles de `logo.ico` (16 à 256 px), sans texte.
+  - `logo-wide.png` (393 × 128) : la page à gauche, puis « My » en blanc et « CMS » en corail (`#FB7185`), en Segoe UI Black, sur la même tuile.
+  - Les sections v2.0.5, v2.1.8 et v2.1.9 décrivent l'ancien logo. La façon de régénérer `logo.png` à partir de l'icône ne change pas.
 
 ## Tests
 
