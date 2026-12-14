@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.4.0 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.4.1 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -426,7 +426,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `mycms.spec` déclare `PIL.ImageOps`, `PIL.JpegImagePlugin` et `PIL.PngImagePlugin`. Exe vérifié : 13,4 Mo, il démarre.
 - **GitHub Actions à jour** : `actions/checkout@v7`, `actions/setup-python@v7`, `actions/setup-node@v7`, `softprops/action-gh-release@v3` (les précédentes visaient Node 20, déprécié).
 
-## Correctifs après la v2.4.0
+## Changements de la v2.4.1 (correctifs)
 
 - **Vérification : majuscules** (`checks.py`). Windows ignore la casse des noms de fichiers, GitHub Pages non : `Images/Logo.PNG` pour `images/logo.png` est signalé (« Majuscules différentes du vrai fichier »), en comparant avec le chemin réel donné par `resolve()`.
 - **Adresses accentuées** (`online.encoded`) : chemin et paramètres encodés avant la requête, pour les liens externes et le suivi de la mise en ligne. Avant, `urllib` levait `UnicodeEncodeError` : faux « lien cassé », et une page au nom accentué n'était jamais vue en ligne. Une réponse qui n'est pas du HTTP (`BadStatusLine`) est signalée au lieu de faire échouer toute la vérification.
