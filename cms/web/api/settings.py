@@ -23,7 +23,7 @@ def get_config():
 @bp.post("/api/config")
 def save_config():
     config = services().config
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     try:
         if "repo_path" in data:
             config.set_repo_path(data["repo_path"])
@@ -45,7 +45,7 @@ def save_config():
 @bp.post("/api/browse-folder")
 def browse_folder():
     """Fenêtre « Choisir un dossier » de Windows, ouverte par le serveur local (le navigateur ne donne pas le chemin)"""
-    data = request.get_json(force=True, silent=True) or {}
+    data = request.get_json(silent=True) or {}
     result = services().folder_picker.choose(str(data.get("title") or "Choisir un dossier"), str(data.get("start") or ""))
     if "error" in result:
         return error(result["error"], 409 if "déjà ouverte" in result["error"] else 500)

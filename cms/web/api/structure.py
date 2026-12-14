@@ -26,7 +26,7 @@ def change_structure(name):
     if file_path is None:
         return error(f"Fichier introuvable: {name}", 404)
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     action = data.get("action")
     if action not in MESSAGES["li"]:
         return error("Action inconnue")

@@ -27,7 +27,7 @@ def git_verify():
 def git_clone():
     """Récupérer le site depuis GitHub ; le dossier cloné devient le repository courant"""
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     url = (data.get("url") or "").strip()
     if not url:
         return error("Veuillez entrer l'adresse du repository")
@@ -57,7 +57,7 @@ def git_pull():
 @bp.post("/api/git/push")
 def git_push():
     s = services()
-    message = (request.get_json(force=True).get("message") or "").strip()
+    message = ((request.get_json(silent=True) or {}).get("message") or "").strip()
     if not message:
         return error("Veuillez entrer un message de commit")
     # Le commit est signé du nom de la personne connectée (voir « Mon compte » dans les paramètres)
@@ -94,7 +94,7 @@ def git_status():
 def git_discard():
     """Revenir au dernier commit (les fichiers nouveaux ne sont supprimés que si demandé)"""
     s = services()
-    remove_untracked = bool(request.get_json(force=True).get("remove_untracked"))
+    remove_untracked = bool((request.get_json(silent=True) or {}).get("remove_untracked"))
     result = s.git.discard(str(s.repo_path()), remove_untracked)
     if not result["success"]:
         return error(result["message"], 500)

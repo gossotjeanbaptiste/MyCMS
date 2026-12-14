@@ -84,6 +84,8 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `HybridSaver` recopie à l'octet près les nœuds inchangés et ne réécrit que les écarts.
   - Seul le HTML nouveau est nettoyé : `strong`, `em`, `a[href]` et `br` sont gardés, le reste est retiré.
   - Les pages se lisent et s'écrivent avec `newline=""`, car le site est en CRLF.
+  - `write_file` écrit dans `<page>.tmp` puis le met en place avec `os.replace`. Les routes vérifient son résultat : une écriture ratée répond 500, et le navigateur garde les modifications et le brouillon.
+- **Requêtes venues d'une autre page refusées** (`require_login`) : un POST ou un DELETE dont l'en-tête `Origin` n'est pas MyCMS reçoit 403, même sans session (premier lancement). Le corps est lu avec `get_json(silent=True) or {}`, jamais `force=True`, qui lirait le `text/plain` d'un formulaire venu d'un autre site.
 - **Aller-retour sans modification** : charger une page dans l'éditeur puis la renvoyer sans rien changer doit la laisser identique à l'octet près.
 - **Index des éléments** : un élément est identifié par sa position parmi les balises ouvrantes `.editable` du document. La sauvegarde vérifie l'empreinte du fichier et répond 409 s'il a changé depuis son chargement.
 - **Éléments `.editable` imbriqués** : ils sont verrouillés dans leur parent, sous la forme du marqueur `<mycms-lock data-index="N">`. Le serveur refuse une sauvegarde qui les supprimerait.

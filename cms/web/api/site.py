@@ -49,7 +49,7 @@ def preview_start():
         return jsonify({"success": True, **s.preview_status()})
 
     try:
-        port = int(request.get_json(force=True).get("port"))
+        port = int((request.get_json(silent=True) or {}).get("port"))
     except (TypeError, ValueError):
         return error("Le port doit être un nombre valide")
     if not 1 <= port <= 65535:
