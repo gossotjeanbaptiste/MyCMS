@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.4.3 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.5.0 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -445,6 +445,16 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - Le même dessin sert à toutes les tailles de `logo.ico` (16 à 256 px), sans texte.
   - `logo-wide.png` (393 × 128) : la page à gauche, puis « My » en blanc et « CMS » en corail (`#FB7185`), en Segoe UI Black, sur la même tuile.
   - Les sections v2.0.5, v2.1.8 et v2.1.9 décrivent l'ancien logo. La façon de régénérer `logo.png` à partir de l'icône ne change pas.
+
+## Changements de la v2.5.0
+
+- **Écran d'ouverture sur la page de connexion** (`login.html`, `src/components/intro.css`), comme dans Fily et LMAgent : le logo est animé pièce par pièce, puis il grossit un peu et l'écran s'efface (moins de 2,1 s). Un clic ou une touche le passe.
+  - Le logo horizontal y est **redessiné en SVG** (mêmes formes, positions et couleurs que `logo-wide.png`), pour animer chaque pièce : le bandeau se pose, la page arrive en tournant, son coin se déplie, les chevrons glissent et la barre se trace, puis « My », « CMS » et l'accroche. **Si le logo change, mettre aussi ce SVG à jour.**
+  - « My » et « CMS » sont du texte en Segoe UI Black, étiré à la largeur de l'image (`textLength`) : sans cette police, une police de remplacement s'affiche.
+  - Pourquoi là : chaque lancement de MyCMS passe par la connexion (session liée au démarrage). Pas dans `index.html` : le guide s'y ouvre en boîte modale, au-dessus de tout.
+  - Une fois par onglet (`sessionStorage`, clé `mycms-intro`), et rien si le système demande moins de mouvement.
+  - **Exception à la règle des modules ES** : un petit script classique en ligne, sans variable globale (bloc `{ }`), retire l'écran avant le premier affichage d'un onglet qui l'a déjà vu. Un module s'exécute trop tard et laisserait voir l'écran un instant.
+  - `/static/logo-wide.png` fait partie des adresses publiques (`PUBLIC_PATHS`).
 
 ## Tests
 
