@@ -426,6 +426,14 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `mycms.spec` déclare `PIL.ImageOps`, `PIL.JpegImagePlugin` et `PIL.PngImagePlugin`. Exe vérifié : 13,4 Mo, il démarre.
 - **GitHub Actions à jour** : `actions/checkout@v7`, `actions/setup-python@v7`, `actions/setup-node@v7`, `softprops/action-gh-release@v3` (les précédentes visaient Node 20, déprécié).
 
+## Correctifs après la v2.4.0
+
+- **Vérification : majuscules** (`checks.py`). Windows ignore la casse des noms de fichiers, GitHub Pages non : `Images/Logo.PNG` pour `images/logo.png` est signalé (« Majuscules différentes du vrai fichier »), en comparant avec le chemin réel donné par `resolve()`.
+- **Adresses accentuées** (`online.encoded`) : chemin et paramètres encodés avant la requête, pour les liens externes et le suivi de la mise en ligne. Avant, `urllib` levait `UnicodeEncodeError` : faux « lien cassé », et une page au nom accentué n'était jamais vue en ligne. Une réponse qui n'est pas du HTTP (`BadStatusLine`) est signalée au lieu de faire échouer toute la vérification.
+- **`safe.directory`** : écrit avec `--replace-all --fixed-value` ; `--add` ajoutait une ligne au `.gitconfig` à chaque action Git.
+- **`lastmod` du sitemap** : gardé pour une page que `git status` ne donne pas comme modifiée (`sitemap_files.changed_pages`). Git ne conserve pas les dates des fichiers : après un clone, toutes les pages passaient à la date du jour. Sans Git, la date du fichier.
+- `SitemapGenerator.find_sitemap` et `detect_base_url` retirés : les routes appellent directement `sitemap_files.find_sitemap` et `site_url.detect_base_url`.
+
 ## Tests
 
 **Lancer `scripts\run_tests.bat` avant chaque commit.** Il installe ce qui manque, puis lance les deux suites. GitHub Actions (`tests.yml`) les relance à chaque push, sous Windows. Ses arguments sont passés à pytest (`run_tests.bat -q`, `run_tests.bat -k editor`).
