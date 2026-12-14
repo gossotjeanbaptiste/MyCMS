@@ -10,6 +10,8 @@ import time
 from flask import Blueprint, jsonify, request
 
 from api.services import error, services
+from publishing.sitemap.sitemap_files import find_sitemap
+from publishing.sitemap.site_url import detect_base_url
 
 bp = Blueprint("site", __name__)
 
@@ -20,12 +22,12 @@ def sitemap_info():
     repo_path = s.repo_path()
     if not repo_path.is_dir():
         return jsonify({"success": True, "location": None, "base_url": ""})
-    location = s.sitemap.find_sitemap(repo_path)
+    location = find_sitemap(repo_path)
     relative = location.relative_to(repo_path).as_posix() if location else "sitemap.xml"
     return jsonify({
         "success": True,
         "location": relative if location else None,
-        "base_url": s.sitemap.detect_base_url(repo_path, s.config.get_site_url(), relative),
+        "base_url": detect_base_url(repo_path, s.logger, s.config.get_site_url(), relative),
     })
 
 
