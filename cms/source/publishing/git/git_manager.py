@@ -44,10 +44,11 @@ class GitManager:
 
     def _ensure_git_config(self, repo_path):
         """S'assurer que le répertoire est configuré comme safe"""
+        path = str(Path(repo_path).resolve())
         try:
+            # Remplace la ligne de ce dossier s'il y en a déjà une : --add ajoutait un doublon à chaque appel
             subprocess.run(
-                ["git", "config", "--global", "--add",
-                    "safe.directory", str(Path(repo_path).resolve())],
+                ["git", "config", "--global", "--replace-all", "--fixed-value", "safe.directory", path, path],
                 capture_output=True,
                 cwd=repo_path
             )
