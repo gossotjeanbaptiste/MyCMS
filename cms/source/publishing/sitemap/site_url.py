@@ -55,7 +55,8 @@ def github_pages_url(repo_path):
     try:
         remote = subprocess.run(
             ["git", "config", "--get", "remote.origin.url"],
-            cwd=str(repo_path), capture_output=True, text=True, timeout=5
+            cwd=str(repo_path), capture_output=True, text=True, timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Sinon une console s'ouvre dans l'exe
         ).stdout.strip()
     except Exception:
         return ""
