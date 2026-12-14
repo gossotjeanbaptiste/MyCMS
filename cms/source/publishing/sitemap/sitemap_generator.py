@@ -14,7 +14,7 @@ from xml.dom import minidom
 from content.pages.page_finder import find_html_pages
 from publishing.sitemap.robots import has_noindex, robots_allows, robots_rules, update_sitemap_line
 from publishing.sitemap.site_url import detect_base_url
-from publishing.sitemap.sitemap_files import find_sitemap, read_existing
+from publishing.sitemap.sitemap_files import changed_pages, find_sitemap, read_existing
 
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
@@ -73,6 +73,7 @@ class SitemapGenerator:
             sitemap_path = self.find_sitemap(repo_path)
             existing = read_existing(sitemap_path, self.logger) if sitemap_path else {}
             rules = robots_rules(repo_path)
+            changed = changed_pages(repo_path)
 
             urlset = ET.Element('urlset')
             urlset.set('xmlns', SITEMAP_NS)
@@ -95,7 +96,9 @@ class SitemapGenerator:
 
                 url = ET.SubElement(urlset, 'url')
                 ET.SubElement(url, 'loc').text = loc_text
-                ET.SubElement(url, 'lastmod').text = self.get_file_modification_date(repo_path / relative_path)
+                # Date du sitemap gardée pour une page inchangée : après un clone, tous les fichiers sont datés du jour
+                kept = previous.get('lastmod') if changed is not None and relative_path not in changed else None
+                ET.SubElement(url, 'lastmod').text = kept or self.get_file_modification_date(repo_path / relative_path)
                 ET.SubElement(url, 'changefreq').text = previous.get('changefreq') or self.DEFAULT_CHANGEFREQ
                 ET.SubElement(url, 'priority').text = previous.get('priority') or str(default_priority)
 

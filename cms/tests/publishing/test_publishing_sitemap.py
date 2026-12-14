@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """Tests de publishing : sitemap, robots.txt et URL publique du site"""
 
+import datetime
+import re
+
 import pytest
 
 from conftest import git
@@ -44,6 +47,22 @@ def test_existing_settings_are_kept(generator, site):
     content = generator.update_sitemap(site) and (
         site / "sitemap.xml").read_text(encoding="utf-8")
     assert "<changefreq>monthly</changefreq>" in content and "<priority>0.9</priority>" in content
+
+
+def test_lastmod_kept_for_unchanged_pages(generator, git_site):
+    """Après un clone, tous les fichiers sont datés du jour : seule une page modifiée change de date"""
+    old = "".join(f"<url><loc>{BASE}/{p}</loc><lastmod>2020-01-01</lastmod></url>"
+                  for p in ("", "page/formations.html", "page/financement.html"))
+    (git_site / "sitemap.xml").write_text(f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{old}</urlset>',
+                                          encoding="utf-8")
+    git(git_site, "add", "-A")
+    git(git_site, "commit", "-q", "-m", "sitemap")
+    with open(git_site / "page" / "formations.html", "a", encoding="utf-8") as f:
+        f.write("<!-- modifiée -->")
+    content = generator.update_sitemap(git_site) and (git_site / "sitemap.xml").read_text(encoding="utf-8")
+    dates = dict(re.findall(r"<loc>(.*?)</loc>\s*<lastmod>(.*?)</lastmod>", content))
+    assert dates[f"{BASE}/"] == dates[f"{BASE}/page/financement.html"] == "2020-01-01"
+    assert dates[f"{BASE}/page/formations.html"] == datetime.date.today().isoformat()
 
 
 def test_sitemap_is_moved_to_root_and_robots_updated(generator, site):
