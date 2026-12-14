@@ -46,8 +46,6 @@ class HTMLManager:
             for index, elem in enumerate(editable_elements):
                 elem_id = elem.get('id', None)
                 elem_tag = elem.name
-                elem_class = ' '.join(elem.get('class', []))
-                elem_content = str(elem)
                 editable_value = None
                 is_iframe = elem_tag == 'iframe'
                 if elem_tag in SRC_TAGS:  # iframe ou image : on modifie l'adresse
@@ -58,8 +56,6 @@ class HTMLManager:
                     "index": index,
                     "id": elem_id,
                     "tag": elem_tag,
-                    "class": elem_class,
-                    "content": elem_content,
                     "is_iframe": is_iframe,
                     "is_image": elem_tag == 'img',
                     "editable_value": editable_value
