@@ -21,7 +21,7 @@ def test_login_required(app):
 
 
 @pytest.mark.parametrize("path", ["/login", "/static/scripts/login.js", "/static/style.css", "/static/logo.png",
-                                  "/api/auth/state"])
+                                  "/static/logo-wide.png", "/api/auth/state"])
 def test_public_paths(app, path):
     response = app.test_client().get(path)
     response.close()  # Fichier statique : sinon il reste ouvert (ResourceWarning)

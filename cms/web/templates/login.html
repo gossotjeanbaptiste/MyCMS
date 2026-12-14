@@ -8,6 +8,46 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body class="flex min-h-screen items-center justify-center bg-bg px-4 text-sm text-fg">
+    <!-- Écran d'ouverture (components/intro.css) : une fois par onglet, et chaque lancement de MyCMS passe par cette page -->
+    <div class="intro" aria-hidden="true">
+        <!-- static/logo-wide.png redessiné en SVG (mêmes position et couleurs), pour en animer chaque pièce -->
+        <svg class="intro-logo" viewBox="0 0 393 128" width="393" height="128">
+            <defs><linearGradient id="intro-fond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#115e59"/></linearGradient></defs>
+            <rect class="intro-bandeau" width="393" height="128" rx="24" fill="url(#intro-fond)"/>
+            <g class="intro-feuille">
+                <path d="M36 21h41l20 20v61a5 5 0 0 1-5 5H36a5 5 0 0 1-5-5V26a5 5 0 0 1 5-5z" fill="#fff"/>
+                <path class="intro-pli" d="M77 21v20h20z" fill="#d2d2e6"/>
+                <g fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path class="intro-chevron-gauche" d="M52.5 57.5 41 70l11.5 12.5" stroke="#0f766e"/>
+                    <path class="intro-barre" d="M70 56 59 85" stroke="#fb7185" pathLength="1"/>
+                    <path class="intro-chevron-droit" d="M74 57.5 86 70 74 82.5" stroke="#0f766e"/>
+                </g>
+            </g>
+            <g font-family="'Segoe UI Black', 'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="64" lengthAdjust="spacingAndGlyphs">
+                <text class="intro-my" x="126" y="90" textLength="94" fill="#fff">My</text>
+                <text class="intro-cms" x="224" y="90" textLength="135" fill="#fb7185">CMS</text>
+            </g>
+        </svg>
+        <span class="intro-slogan">Modifier les textes de son site sans toucher au code.</span>
+    </div>
+    <script>
+        // Script classique et non module : il retire l'écran avant le premier affichage d'un onglet qui l'a déjà vu
+        {
+            const intro = document.querySelector(".intro");
+            let seen = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            try {
+                seen = seen || Boolean(sessionStorage.getItem("mycms-intro"));
+                sessionStorage.setItem("mycms-intro", "1");
+            } catch {}  // Stockage bloqué : l'écran s'affiche, puis s'efface seul
+            const finish = () => { intro.remove(); removeEventListener("keydown", finish); };
+            if (seen) intro.remove();
+            else {
+                intro.addEventListener("animationend", (e) => { if (e.target === intro) finish(); });
+                intro.addEventListener("click", finish);
+                addEventListener("keydown", finish);
+            }
+        }
+    </script>
     <!-- Premier lancement : création des identifiants ; ensuite : connexion -->
     <form id="auth-form" class="card w-full max-w-sm" novalidate>
         <h1 class="flex justify-center"><img src="/static/logo.png" alt="MyCMS" width="96" height="96" class="size-24"></h1>
