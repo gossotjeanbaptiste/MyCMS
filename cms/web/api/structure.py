@@ -44,7 +44,9 @@ def change_structure(name):
     except (ValueError, IndexError) as e:
         return error(str(e) if isinstance(e, ValueError) else "Élément introuvable")
 
-    s.html.write_file(file_path, new_content)
+    written = s.html.write_file(file_path, new_content)
+    if not written["success"]:
+        return error(written["error"], 500)
     message = f"{MESSAGES[kind][action]} dans {name}"
     s.logger.log(message)
     sitemap = s.update_sitemap()

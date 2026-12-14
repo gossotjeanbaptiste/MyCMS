@@ -95,6 +95,19 @@ def test_saving_twice_without_reloading(site_client):
     assert save(site_client, "index.html", {"hash": first["hash"]}, {"1": "Deux"}).status_code == 200
 
 
+def test_failed_write_is_reported_and_page_kept(site_client, git_site, monkeypatch):
+    """Fichier impossible à écrire (verrouillé par un autre programme) : erreur, pas « sauvegardé »"""
+    before = (git_site / "index.html").read_bytes()
+    data = load(site_client)
+
+    def locked(*args):
+        raise PermissionError("fichier verrouillé")
+    monkeypatch.setattr("os.replace", locked)
+    response = save(site_client, "index.html", data, {"1": "Perdu ?"})
+    assert response.status_code == 500 and "verrouillé" in response.get_json()["error"]
+    assert (git_site / "index.html").read_bytes() == before and not (git_site / "index.html.tmp").exists()
+
+
 def test_published_version_after_saving(site_client):
     save(site_client, "index.html", load(site_client), {"7": "© 2027"})
     footer = load(site_client)["elements"][7]

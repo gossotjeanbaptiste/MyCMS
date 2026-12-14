@@ -110,7 +110,9 @@ def save_file(name):
         s.logger.log(f"Erreur sauvegarde: {result['error']}")
         return error(f"Impossible de sauvegarder: {result['error']}", 500)
 
-    s.html.write_file(file_path, result["content"])
+    written = s.html.write_file(file_path, result["content"])
+    if not written["success"]:
+        return error(f"Impossible de sauvegarder: {written['error']}", 500)
 
     # Générer automatiquement le sitemap après la sauvegarde
     sitemap_result = s.update_sitemap()
