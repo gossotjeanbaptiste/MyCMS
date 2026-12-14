@@ -47,7 +47,7 @@ def branch_action():
     """action : create, switch, merge ou delete (remote : aussi sur GitHub ; force : même si elle n'a pas
     été fusionnée)"""
     s = services()
-    data = request.get_json(force=True, silent=True) or {}
+    data = request.get_json(silent=True) or {}
     action, name = data.get("action"), str(data.get("name") or "").strip()
     if action not in ACTIONS and action != "delete":
         return error("Action inconnue")

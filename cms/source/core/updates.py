@@ -7,6 +7,7 @@ Téléchargement de son installeur (.msi), vérifié par sa taille et son emprei
 """
 
 import hashlib
+import http.client
 import json
 import re
 import urllib.request
@@ -66,10 +67,15 @@ def download(installer, folder):
     path = folder / Path(installer["name"]).name
     digest = hashlib.sha256()
     request = urllib.request.Request(installer["url"], headers={"User-Agent": "MyCMS"})
-    with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT) as response, open(path, "wb") as file:
-        while chunk := response.read(CHUNK):
-            digest.update(chunk)
-            file.write(chunk)
+    try:
+        with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT) as response, open(path, "wb") as file:
+            while chunk := response.read(CHUNK):
+                digest.update(chunk)
+                file.write(chunk)
+    except http.client.HTTPException as error:
+        # Connexion coupée en cours de route (IncompleteRead…) : pas une OSError, les appelants ne l'attraperaient pas
+        path.unlink(missing_ok=True)
+        raise OSError(f"téléchargement interrompu ({type(error).__name__})") from error
     expected = installer.get("sha256")
     if path.stat().st_size != installer["size"] or (expected and digest.hexdigest() != expected.lower()):
         path.unlink(missing_ok=True)

@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Tests de publishing : liens externes vérifiés sur demande (serveur local, sans Internet)"""
 
+import http.client
 import http.server
 import threading
 
@@ -48,6 +49,14 @@ def server():
     ("/absent", "page introuvable (404)"), ("/supprime", "page supprimée (410)")])
 def test_link_error(server, path, expected):
     assert external.link_error(server + path) == expected
+
+
+def test_invalid_answer_is_reported(monkeypatch):
+    """Un service qui ne parle pas HTTP (http://site:22) : signalé, sans faire échouer toute la vérification"""
+    def garbage(url, method):
+        raise http.client.BadStatusLine("SSH-2.0")
+    monkeypatch.setattr(external, "_request", garbage)
+    assert external.link_error("http://exemple.fr:22/") == "réponse invalide (BadStatusLine)"
 
 
 def test_unreachable_sites():

@@ -7,6 +7,8 @@ Fichier sitemap.xml - Emplacement dans le site et réglages déjà présents
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from git import Repo
+
 from content.pages.page_finder import find_files
 
 
@@ -18,6 +20,16 @@ def find_sitemap(repo_path):
     found = sorted(find_files(repo_path, lambda name: name.lower() == "sitemap.xml"),
                    key=lambda p: p.count("/"))
     return repo_path / found[0] if found else None
+
+
+def changed_pages(repo_path):
+    """Fichiers modifiés ou nouveaux depuis le dernier commit (chemins a/b.html), ou None sans Git"""
+    try:
+        output = Repo(repo_path).git.status("--porcelain", "-z", "--untracked-files=all")
+    except Exception:
+        return None
+    # -z : chemins tels quels (accents compris), séparés par des zéros ; « XY chemin »
+    return {entry[3:] for entry in output.split("\0") if len(entry) > 3}
 
 
 def read_existing(sitemap_path, logger):

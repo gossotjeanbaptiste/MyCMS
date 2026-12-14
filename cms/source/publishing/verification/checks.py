@@ -6,6 +6,7 @@ liens et images vers des fichiers absents du site, ancres introuvables, adresses
 de téléphone mal écrits, éléments éditables vidés.
 """
 
+import os
 import re
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
@@ -54,7 +55,16 @@ def _check_link(repo_path, page, url, ids):
     if url.startswith("#"):
         anchor = unquote(url[1:])
         return None if not anchor or anchor == "top" or anchor in ids else f"Ancre introuvable dans la page : {url}"
-    return None if _local_target(repo_path, page, url).is_file() else f"Fichier introuvable : {url}"
+    target = _local_target(repo_path, page, url)
+    if not target.is_file():
+        return f"Fichier introuvable : {url}"
+    # Windows ignore la casse, GitHub Pages non : Images/Logo.PNG ne trouve pas images/logo.png en ligne
+    try:
+        real = target.resolve().relative_to(Path(repo_path).resolve()).as_posix()
+        wanted = Path(os.path.normpath(target)).relative_to(Path(os.path.normpath(repo_path))).as_posix()
+    except ValueError:  # %2E%2E… : hors du site
+        return f"Fichier introuvable : {url}"
+    return None if real == wanted else f"Majuscules différentes du vrai fichier ({real}) : {url}"
 
 
 def check_page(repo_path, page, content):

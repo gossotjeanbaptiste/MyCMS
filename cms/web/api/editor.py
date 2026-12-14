@@ -97,7 +97,7 @@ def save_file(name):
     if file_path is None:
         return error(f"Fichier introuvable: {name}", 404)
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     content = read_page(file_path)
 
     # Les éléments sont repérés par leur index : refuser si le fichier a changé depuis le chargement
@@ -110,7 +110,9 @@ def save_file(name):
         s.logger.log(f"Erreur sauvegarde: {result['error']}")
         return error(f"Impossible de sauvegarder: {result['error']}", 500)
 
-    s.html.write_file(file_path, result["content"])
+    written = s.html.write_file(file_path, result["content"])
+    if not written["success"]:
+        return error(f"Impossible de sauvegarder: {written['error']}", 500)
 
     # Générer automatiquement le sitemap après la sauvegarde
     sitemap_result = s.update_sitemap()
@@ -131,7 +133,7 @@ def file_snippet(name):
     if file_path is None:
         return error(f"Fichier introuvable: {name}", 404)
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     content = read_page(file_path)
     if data.get("hash") != content_hash(content):
         return error("Le fichier a été modifié depuis son chargement. Rechargez-le.", 409)

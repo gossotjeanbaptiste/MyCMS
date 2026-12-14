@@ -14,7 +14,7 @@ from xml.dom import minidom
 from content.pages.page_finder import find_html_pages
 from publishing.sitemap.robots import has_noindex, robots_allows, robots_rules, update_sitemap_line
 from publishing.sitemap.site_url import detect_base_url
-from publishing.sitemap.sitemap_files import find_sitemap, read_existing
+from publishing.sitemap.sitemap_files import changed_pages, find_sitemap, read_existing
 
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
@@ -29,20 +29,12 @@ class SitemapGenerator:
     def __init__(self, logger):
         self.logger = logger
 
-    # ======= Emplacement et URL du site =======
-
-    def find_sitemap(self, repo_path):
-        """Chemin du sitemap.xml : à la racine en priorité, sinon le premier trouvé"""
-        return find_sitemap(repo_path)
-
-    def detect_base_url(self, repo_path, configured="", sitemap_relative="sitemap.xml"):
-        """URL publique du site, sans '/' final, ou '' si introuvable (voir site_url.detect_base_url)"""
-        return detect_base_url(repo_path, self.logger, configured, sitemap_relative)
+    # ======= Emplacement du sitemap =======
 
     def ensure_sitemap_at_root(self, repo_path):
         """Déplacer le sitemap à la racine s'il est ailleurs. Retourne l'ancien chemin relatif si déplacé."""
         repo_path = Path(repo_path)
-        current = self.find_sitemap(repo_path)
+        current = find_sitemap(repo_path)
         if current is None or current == repo_path / "sitemap.xml":
             return None
 
@@ -66,13 +58,14 @@ class SitemapGenerator:
         """Générer le sitemap.xml à partir des pages HTML trouvées dans le projet"""
         try:
             repo_path = Path(repo_path)
-            base_url = self.detect_base_url(repo_path, base_url, sitemap_relative)
+            base_url = detect_base_url(repo_path, self.logger, base_url, sitemap_relative)
             if not base_url:
                 return {"success": False, "error": "URL du site introuvable : renseignez-la dans les paramètres"}
 
-            sitemap_path = self.find_sitemap(repo_path)
+            sitemap_path = find_sitemap(repo_path)
             existing = read_existing(sitemap_path, self.logger) if sitemap_path else {}
             rules = robots_rules(repo_path)
+            changed = changed_pages(repo_path)
 
             urlset = ET.Element('urlset')
             urlset.set('xmlns', SITEMAP_NS)
@@ -95,7 +88,9 @@ class SitemapGenerator:
 
                 url = ET.SubElement(urlset, 'url')
                 ET.SubElement(url, 'loc').text = loc_text
-                ET.SubElement(url, 'lastmod').text = self.get_file_modification_date(repo_path / relative_path)
+                # Date du sitemap gardée pour une page inchangée : après un clone, tous les fichiers sont datés du jour
+                kept = previous.get('lastmod') if changed is not None and relative_path not in changed else None
+                ET.SubElement(url, 'lastmod').text = kept or self.get_file_modification_date(repo_path / relative_path)
                 ET.SubElement(url, 'changefreq').text = previous.get('changefreq') or self.DEFAULT_CHANGEFREQ
                 ET.SubElement(url, 'priority').text = previous.get('priority') or str(default_priority)
 
@@ -129,7 +124,7 @@ class SitemapGenerator:
     def update_sitemap(self, repo_path, base_url=""):
         """Ramener le sitemap à la racine (ou le créer), puis le régénérer"""
         try:
-            created = self.find_sitemap(repo_path) is None
+            created = find_sitemap(repo_path) is None
             moved_from = self.ensure_sitemap_at_root(repo_path)
 
             # Après un déplacement, le robots.txt référence encore l'ancien emplacement

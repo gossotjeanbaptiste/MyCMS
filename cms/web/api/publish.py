@@ -7,6 +7,7 @@ Publication - Vérification avant d'envoyer, suivi de la mise en ligne, reprise 
 from flask import Blueprint, jsonify, request
 
 from api.services import error, services
+from publishing.sitemap.site_url import detect_base_url
 from publishing.verification.checks import check_pages
 from publishing.verification.external import check_external
 from publishing.verification.online import online_status
@@ -30,7 +31,7 @@ def checks():
 def online():
     """Pages envoyées déjà visibles sur le site en ligne (GitHub Pages republie en une à deux minutes)"""
     s = services()
-    base_url = s.sitemap.detect_base_url(s.repo_path(), s.config.get_site_url())
+    base_url = detect_base_url(s.repo_path(), s.logger, s.config.get_site_url())
     if not base_url:
         return error("URL du site introuvable : renseignez-la dans les paramètres")
     pages = [page for page in request.args.getlist("page") if page in s.page_files()]

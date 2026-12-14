@@ -31,7 +31,7 @@ def list_users():
 @bp.post("/api/users")
 def add_user():
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     password = str(data.get("password") or "")
     if password != str(data.get("confirm") or ""):
         return error("Les deux mots de passe ne correspondent pas")
@@ -50,7 +50,7 @@ def reset_password(username):
     s = services()
     if username == current_user():
         return error("Pour votre propre compte, utilisez « Changer le mot de passe »")
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     message = s.auth.reset_password(username, str(data.get("password") or ""))
     if message:
         return error(message)
@@ -61,7 +61,7 @@ def reset_password(username):
 @bp.post("/api/users/<username>/role")
 def set_role(username):
     s = services()
-    admin = bool(request.get_json(force=True).get("admin"))
+    admin = bool((request.get_json(silent=True) or {}).get("admin"))
     message = s.auth.set_admin(username, admin)
     if message:
         return error(message)

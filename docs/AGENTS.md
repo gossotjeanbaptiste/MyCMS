@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.4.0 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.4.1 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -84,6 +84,8 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `HybridSaver` recopie à l'octet près les nœuds inchangés et ne réécrit que les écarts.
   - Seul le HTML nouveau est nettoyé : `strong`, `em`, `a[href]` et `br` sont gardés, le reste est retiré.
   - Les pages se lisent et s'écrivent avec `newline=""`, car le site est en CRLF.
+  - `write_file` écrit dans `<page>.tmp` puis le met en place avec `os.replace`. Les routes vérifient son résultat : une écriture ratée répond 500, et le navigateur garde les modifications et le brouillon.
+- **Requêtes venues d'une autre page refusées** (`require_login`) : un POST ou un DELETE dont l'en-tête `Origin` n'est pas MyCMS reçoit 403, même sans session (premier lancement). Le corps est lu avec `get_json(silent=True) or {}`, jamais `force=True`, qui lirait le `text/plain` d'un formulaire venu d'un autre site.
 - **Aller-retour sans modification** : charger une page dans l'éditeur puis la renvoyer sans rien changer doit la laisser identique à l'octet près.
 - **Index des éléments** : un élément est identifié par sa position parmi les balises ouvrantes `.editable` du document. La sauvegarde vérifie l'empreinte du fichier et répond 409 s'il a changé depuis son chargement.
 - **Éléments `.editable` imbriqués** : ils sont verrouillés dans leur parent, sous la forme du marqueur `<mycms-lock data-index="N">`. Le serveur refuse une sauvegarde qui les supprimerait.
@@ -423,6 +425,14 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - La réponse donne `lighter` (« 6,2 Mo → 410 Ko », vide sinon), repris dans le message de l'éditeur et dans les logs.
   - `mycms.spec` déclare `PIL.ImageOps`, `PIL.JpegImagePlugin` et `PIL.PngImagePlugin`. Exe vérifié : 13,4 Mo, il démarre.
 - **GitHub Actions à jour** : `actions/checkout@v7`, `actions/setup-python@v7`, `actions/setup-node@v7`, `softprops/action-gh-release@v3` (les précédentes visaient Node 20, déprécié).
+
+## Changements de la v2.4.1 (correctifs)
+
+- **Vérification : majuscules** (`checks.py`). Windows ignore la casse des noms de fichiers, GitHub Pages non : `Images/Logo.PNG` pour `images/logo.png` est signalé (« Majuscules différentes du vrai fichier »), en comparant avec le chemin réel donné par `resolve()`.
+- **Adresses accentuées** (`online.encoded`) : chemin et paramètres encodés avant la requête, pour les liens externes et le suivi de la mise en ligne. Avant, `urllib` levait `UnicodeEncodeError` : faux « lien cassé », et une page au nom accentué n'était jamais vue en ligne. Une réponse qui n'est pas du HTTP (`BadStatusLine`) est signalée au lieu de faire échouer toute la vérification.
+- **`safe.directory`** : écrit avec `--replace-all --fixed-value` ; `--add` ajoutait une ligne au `.gitconfig` à chaque action Git.
+- **`lastmod` du sitemap** : gardé pour une page que `git status` ne donne pas comme modifiée (`sitemap_files.changed_pages`). Git ne conserve pas les dates des fichiers : après un clone, toutes les pages passaient à la date du jour. Sans Git, la date du fichier.
+- `SitemapGenerator.find_sitemap` et `detect_base_url` retirés : les routes appellent directement `sitemap_files.find_sitemap` et `site_url.detect_base_url`.
 
 ## Tests
 

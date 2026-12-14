@@ -4,8 +4,10 @@
 Gestionnaire HTML - Édition et manipulation des fichiers HTML
 """
 
-from bs4 import BeautifulSoup
+import os
 from pathlib import Path
+
+from bs4 import BeautifulSoup
 
 from content.html.html_tree import SRC_TAGS, editable_sources, parse
 from content.html.hybrid_saver import HybridSaver
@@ -19,12 +21,16 @@ class HTMLManager:
 
     def write_file(self, file_path, content):
         """Écrire un fichier HTML"""
+        temporary = Path(f"{file_path}.tmp")
         try:
-            with open(file_path, 'w', encoding='utf-8', newline='') as f:
+            # Écrit à côté puis remplace d'un coup : une écriture interrompue ne laisse pas une page à moitié vide
+            with open(temporary, 'w', encoding='utf-8', newline='') as f:
                 f.write(content)
+            os.replace(temporary, file_path)
             self.logger.log(f"Fichier écrit: {Path(file_path).name}")
             return {"success": True, "message": f"Fichier sauvegardé: {Path(file_path).name}"}
         except Exception as e:
+            temporary.unlink(missing_ok=True)
             error_msg = f"Erreur lors de l'écriture: {str(e)}"
             self.logger.log(error_msg)
             return {"success": False, "error": error_msg}
@@ -40,8 +46,6 @@ class HTMLManager:
             for index, elem in enumerate(editable_elements):
                 elem_id = elem.get('id', None)
                 elem_tag = elem.name
-                elem_class = ' '.join(elem.get('class', []))
-                elem_content = str(elem)
                 editable_value = None
                 is_iframe = elem_tag == 'iframe'
                 if elem_tag in SRC_TAGS:  # iframe ou image : on modifie l'adresse
@@ -52,8 +56,6 @@ class HTMLManager:
                     "index": index,
                     "id": elem_id,
                     "tag": elem_tag,
-                    "class": elem_class,
-                    "content": elem_content,
                     "is_iframe": is_iframe,
                     "is_image": elem_tag == 'img',
                     "editable_value": editable_value

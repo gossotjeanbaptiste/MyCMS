@@ -8,7 +8,7 @@ import threading
 import pytest
 
 from publishing.verification.checks import check_page, check_pages
-from publishing.verification.online import fetch, online_status, page_url
+from publishing.verification.online import encoded, fetch, online_status, page_url
 
 PAGE = """<html><body id="haut">
 <a href="../style/style.css">ok</a> <a href="/index.html">ok</a> <a href="../index.html#titre">ok</a>
@@ -46,6 +46,20 @@ def test_links_are_resolved_like_a_browser(site):
     content = '<a href="../style/style.css">a</a> <a href="./">b</a> <a href="page/">c</a>'
     assert messages(check_page(site, "index.html", content)) == [
         (1, "Fichier introuvable : page/")]
+
+
+def test_wrong_case_is_reported(site):
+    """Windows trouve Style/Style.CSS, GitHub Pages non : le lien serait cassé en ligne"""
+    assert messages(check_page(site, "index.html", '<link href="Style/Style.CSS"> <a href="%2E%2E/%2E%2E/x">x</a>')) == [
+        (1, "Majuscules différentes du vrai fichier (style/style.css) : Style/Style.CSS"),
+        (1, "Fichier introuvable : %2E%2E/%2E%2E/x")]
+
+
+def test_accented_addresses_are_encoded():
+    assert encoded("https://fr.wikipedia.org/wiki/Auto-école?q=é#haut") == \
+        "https://fr.wikipedia.org/wiki/Auto-%C3%A9cole?q=%C3%A9#haut"
+    assert encoded("https://site.fr/mentions%20légales.html") == "https://site.fr/mentions%20l%C3%A9gales.html"
+    assert encoded("https://exämple.fr/a b") == "https://exämple.fr/a%20b"  # Domaine laissé à urllib
 
 
 def test_test_site_has_no_problem(site):

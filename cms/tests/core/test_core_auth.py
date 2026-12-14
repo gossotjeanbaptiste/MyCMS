@@ -96,6 +96,7 @@ def test_add_user_rules(auth):
     assert not auth.is_admin("marie") and not auth.is_owner("marie")
     assert auth.add_user("MARIE", "mariepass") == "L'identifiant « MARIE » existe déjà"
     assert auth.add_user("paul", "court").startswith("Le mot de passe")
+    assert "/" in auth.add_user("jean/paul", "jeanpass")  # Introuvable ensuite par /api/users/<identifiant>
     assert auth.add_user("chef", "chefpass", admin=True) is None and auth.is_admin("chef")
     assert [u["username"] for u in auth.list_users()] == ["Admin", "chef", "marie"]
 

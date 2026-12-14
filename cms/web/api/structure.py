@@ -26,7 +26,7 @@ def change_structure(name):
     if file_path is None:
         return error(f"Fichier introuvable: {name}", 404)
 
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     action = data.get("action")
     if action not in MESSAGES["li"]:
         return error("Action inconnue")
@@ -44,7 +44,9 @@ def change_structure(name):
     except (ValueError, IndexError) as e:
         return error(str(e) if isinstance(e, ValueError) else "Élément introuvable")
 
-    s.html.write_file(file_path, new_content)
+    written = s.html.write_file(file_path, new_content)
+    if not written["success"]:
+        return error(written["error"], 500)
     message = f"{MESSAGES[kind][action]} dans {name}"
     s.logger.log(message)
     sitemap = s.update_sitemap()

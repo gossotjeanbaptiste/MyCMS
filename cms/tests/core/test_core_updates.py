@@ -3,7 +3,9 @@
 """Tests de core : recherche d'une nouvelle version sur GitHub, anciens mots de passe après la mise à jour de Werkzeug"""
 
 import hashlib
+import http.client
 import http.server
+import io
 import json
 import threading
 
@@ -87,6 +89,17 @@ def test_download_checks_size_and_digest(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_cut_download_is_an_os_error(tmp_path, monkeypatch):
+    """Connexion coupée en plein téléchargement : OSError (attrapée au démarrage), fichier partiel supprimé"""
+    class Cut(io.BytesIO):
+        def read(self, *args):
+            raise http.client.IncompleteRead(b"inst", 6)
+    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda *args, **kwargs: Cut())
+    with pytest.raises(OSError, match="interrompu"):
+        updates.download({"name": "MyCMS.msi", "url": "http://x/a.msi", "size": 10, "sha256": None}, tmp_path)
+    assert not (tmp_path / "MyCMS.msi").exists()
 
 
 def test_installer_command():

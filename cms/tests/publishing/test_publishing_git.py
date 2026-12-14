@@ -32,8 +32,10 @@ def test_verify_repo(manager, git_site, tmp_path):
 
 
 def test_safe_directory_goes_to_test_config_only(manager, git_site):
-    manager.verify_repo(str(git_site))
-    assert "safe" in open(os.environ["GIT_CONFIG_GLOBAL"], encoding="utf-8").read()
+    for _ in range(3):
+        manager.verify_repo(str(git_site))
+    # Une seule ligne par dossier, même après plusieurs appels
+    assert open(os.environ["GIT_CONFIG_GLOBAL"], encoding="utf-8").read().count("directory =") == 1
 
 
 def test_pending_lists_files_and_commits(manager, git_site):

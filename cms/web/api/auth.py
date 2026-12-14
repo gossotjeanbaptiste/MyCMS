@@ -41,6 +41,10 @@ def open_session(username):
 
 @bp.before_app_request
 def require_login():
+    # Requête venue d'une autre page (un autre site, ou l'aperçu sur un autre port) : refusée, même sans session
+    origin = request.headers.get("Origin")
+    if request.method not in ("GET", "HEAD", "OPTIONS") and origin and origin + "/" != request.host_url:
+        return error("Requête refusée : elle ne vient pas de MyCMS", 403)
     if request.path in PUBLIC_PATHS or logged_in():
         return None
     if request.path.startswith("/api/"):
@@ -71,7 +75,7 @@ def auth_state():
 def auth_setup():
     """Premier lancement : créer le premier compte, administrateur"""
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     password = str(data.get("password") or "")
     if password != str(data.get("confirm") or ""):
         return error("Les deux mots de passe ne correspondent pas")
@@ -87,7 +91,7 @@ def auth_setup():
 @bp.post("/api/auth/login")
 def auth_login():
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     username, message = s.auth.verify(str(data.get("username") or ""), str(data.get("password") or ""))
     if message:
         s.logger.log(f"Échec de connexion: {message}")
@@ -118,7 +122,7 @@ def get_profile():
 @bp.post("/api/auth/profile")
 def save_profile():
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     message = s.auth.set_profile(current_user(), data.get("name"), data.get("email"))
     if message:
         return error(message)
@@ -129,7 +133,7 @@ def save_profile():
 def auth_password():
     """Changer son mot de passe : ses autres sessions ouvertes sont fermées"""
     s = services()
-    data = request.get_json(force=True)
+    data = request.get_json(silent=True) or {}
     new = str(data.get("new") or "")
     if new != str(data.get("confirm") or ""):
         return error("Les deux nouveaux mots de passe ne correspondent pas")

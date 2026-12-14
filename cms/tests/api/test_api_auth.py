@@ -45,6 +45,24 @@ def test_setup_creates_owner_and_opens_session(app):
     assert again.status_code == 400 and again.get_json()["error"] == "Les identifiants existent déjà"
 
 
+def test_requests_from_another_page_are_refused(app):
+    """Un autre site (ou l'aperçu, sur un autre port) ne peut ni créer le premier compte ni agir à la place de MyCMS"""
+    anonymous = app.test_client()
+    for origin in ("https://pirate.example", "http://localhost:8000", "null"):
+        response = anonymous.post("/api/auth/setup", json=ADMIN, headers={"Origin": origin})
+        assert response.status_code == 403
+    assert state(anonymous)["setup_needed"]
+    assert anonymous.post("/api/auth/setup", json=ADMIN, headers={"Origin": "http://localhost"}).status_code == 200
+
+
+def test_text_plain_body_is_ignored(app):
+    """Un formulaire d'un autre site envoie du text/plain : il n'est pas lu comme du JSON"""
+    anonymous = app.test_client()
+    response = anonymous.post("/api/auth/setup", data='{"username": "Pirate", "password": "12345678", '
+                                                      '"confirm": "12345678"}', content_type="text/plain")
+    assert response.status_code == 400 and state(anonymous)["setup_needed"]
+
+
 def test_login_page_redirects_when_logged_in(client):
     assert client.get("/login").headers["Location"].endswith("/")
 

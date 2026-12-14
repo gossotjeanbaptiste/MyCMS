@@ -8,6 +8,7 @@ Seules les erreurs sûres sont signalées : page introuvable (404, 410), site in
 Les sites qui refusent les robots (401, 403, 429…) sont considérés comme bons : un visiteur y accède.
 """
 
+import http.client
 import socket
 import urllib.error
 import urllib.request
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from content.html.html_tree import parse
 from publishing.verification.checks import LINK_ATTRIBUTES, _problem, _walk
+from publishing.verification.online import encoded
 
 TIMEOUT = 10
 WORKERS = 8
@@ -50,7 +52,7 @@ def collect(repo_path, pages):
 
 
 def _request(url, method):
-    request = urllib.request.Request(url, method=method, headers=HEADERS)
+    request = urllib.request.Request(encoded(url), method=method, headers=HEADERS)
     with urllib.request.urlopen(request, timeout=TIMEOUT):
         pass
 
@@ -76,6 +78,8 @@ def link_error(url):
         return "le site ne répond pas"
     except (OSError, ValueError) as error:
         return f"adresse inutilisable ({error})"
+    except http.client.HTTPException as error:  # BadStatusLine… : ce n'est pas un site web à cette adresse
+        return f"réponse invalide ({type(error).__name__})"
     return None
 
 
