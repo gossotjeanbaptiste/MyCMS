@@ -3,6 +3,7 @@
 """Règles du projet (docs/AGENTS.md) vérifiées automatiquement : taille des fichiers, pas de variable globale,
 version, modules déclarés pour l'exécutable, dépendances vérifiées par run.bat"""
 
+import ast
 import json
 import re
 
@@ -31,6 +32,15 @@ def name(path):
 def test_at_most_200_lines(path):
     lines = path.read_text(encoding="utf-8").splitlines()
     assert len(lines) <= 200, f"{len(lines)} lignes : découper par fonctionnalité"
+
+
+@pytest.mark.parametrize("path", [p for p in SOURCES if p.suffix == ".py"], ids=name)
+def test_programs_start_without_console(path):
+    """L'exe n'a pas de console : sans creationflags (CREATE_NO_WINDOW…), chaque git ou icacls lancé en ouvrirait une"""
+    for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+                and getattr(call.func.value, "id", None) == "subprocess" and call.func.attr in ("run", "Popen")):
+            assert any(k.arg == "creationflags" for k in call.keywords), f"ligne {call.lineno} : creationflags manquant"
 
 
 @pytest.mark.parametrize("path", [p for p in SOURCES if p.suffix == ".py"], ids=name)

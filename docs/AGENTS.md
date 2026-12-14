@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.4.1 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.4.2 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -94,6 +94,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - on ne retire pas le gras d'un élément qui est lui-même un `<strong>` ou qui est gras via le CSS : un message l'explique à l'utilisateur.
 - **Python modifié = serveur à relancer.** Flask ne recharge pas le code. Le JS et le CSS sont relus au F5. Si le JS reçoit une réponse d'un serveur obsolète, il affiche un message pour relancer.
 - **Emojis dans la console** : ils plantent sur une console non UTF-8. Le logger et les scripts de compilation sont protégés contre ça ; garder cette protection.
+- **Pas de console pour les programmes lancés** : l'exe n'en a pas, et chaque `git` ou `icacls` lancé par `subprocess.run` ou `Popen` en ouvrirait une. Passer `creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)` (un test le vérifie). GitPython le fait déjà pour ses propres commandes.
 - **200 lignes au plus par fichier**, Python, JS, HTML et CSS. Au-delà, découper par fonctionnalité, dans un sous-dossier si besoin.
 - **Pas de variable globale.**
   - Python : pas de `global` ni d'état modifiable au niveau d'un module. L'état vit dans une instance : `Services`, ou une classe comme `FolderPicker`. Seules les constantes en MAJUSCULES et les blueprints `bp` restent au niveau du module.
@@ -433,6 +434,10 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 - **`safe.directory`** : écrit avec `--replace-all --fixed-value` ; `--add` ajoutait une ligne au `.gitconfig` à chaque action Git.
 - **`lastmod` du sitemap** : gardé pour une page que `git status` ne donne pas comme modifiée (`sitemap_files.changed_pages`). Git ne conserve pas les dates des fichiers : après un clone, toutes les pages passaient à la date du jour. Sans Git, la date du fichier.
 - `SitemapGenerator.find_sitemap` et `detect_base_url` retirés : les routes appellent directement `sitemap_files.find_sitemap` et `site_url.detect_base_url`.
+
+## Changements de la v2.4.2
+
+- **Plus de console noire dans l'exe** : trois `subprocess.run` lançaient `git` sans `CREATE_NO_WINDOW` (`safe.directory` à chaque action Git, URL GitHub Pages du sitemap, ajout des fichiers non suivis). Voir la règle « Pas de console pour les programmes lancés ».
 
 ## Tests
 

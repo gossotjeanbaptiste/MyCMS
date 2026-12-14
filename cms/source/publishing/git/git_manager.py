@@ -50,7 +50,8 @@ class GitManager:
             subprocess.run(
                 ["git", "config", "--global", "--replace-all", "--fixed-value", "safe.directory", path, path],
                 capture_output=True,
-                cwd=repo_path
+                cwd=repo_path,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Sinon une console s'ouvre dans l'exe
             )
         except:
             pass

@@ -111,7 +111,8 @@ def git_add_untracked():
             cwd=str(s.repo_path()),
             capture_output=True,
             text=True,
-            timeout=30
+            timeout=30,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Sinon une console s'ouvre dans l'exe
         )
     except Exception as e:
         s.logger.log(f"Erreur: {e}")
