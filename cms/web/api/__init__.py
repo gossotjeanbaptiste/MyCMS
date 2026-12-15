@@ -22,6 +22,9 @@ def create_app(resources, git_found):
         SESSION_COOKIE_NAME="mycms_session",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Strict",
+        # Modèles HTML relus comme les scripts : sinon, après une mise à jour des sources, un serveur déjà lancé
+        # mélange anciennes pages et nouveaux scripts, et l'interface ne répond plus
+        TEMPLATES_AUTO_RELOAD=True,
     )
     for module in (auth, users, pages, settings, repository, branches, publish, editor, structure, media, site,
                    shutdown):
