@@ -1,6 +1,6 @@
 <!-- Compte connecté : nom et e-mail qui signent ses publications -->
 <div class="card">
-    <span class="card-title">Mon compte</span>
+    <span class="card-title">Profil</span>
     <p class="text-muted">Vos publications sur GitHub sont signées de ce nom : l'historique de l'onglet Git montre qui a modifié quoi.</p>
     <label for="account-name" class="card-title">Nom affiché</label>
     <input id="account-name" type="text" class="input max-w-md" autocomplete="name" maxlength="100" placeholder="Exemple : Marie Dupont (vide = votre identifiant)">
@@ -9,5 +9,14 @@
     <p id="account-author" class="text-xs text-muted"></p>
     <div class="mt-1 flex flex-wrap gap-2">
         <button id="account-save" class="btn">Enregistrer</button>
+    </div>
+</div>
+<div class="card">
+    <label for="pw-current" class="card-title">Changer le mot de passe</label>
+    <input id="pw-current" type="password" class="input max-w-md" autocomplete="current-password" placeholder="Mot de passe actuel">
+    <input id="pw-new" type="password" class="input max-w-md" autocomplete="new-password" placeholder="Nouveau mot de passe (8 caractères minimum)" aria-label="Nouveau mot de passe">
+    <input id="pw-confirm" type="password" class="input max-w-md" autocomplete="new-password" placeholder="Confirmer le nouveau mot de passe" aria-label="Confirmer le nouveau mot de passe">
+    <div class="mt-1 flex flex-wrap gap-2">
+        <button id="pw-save" class="btn">Changer le mot de passe</button>
     </div>
 </div>

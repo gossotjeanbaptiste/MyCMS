@@ -1,0 +1,22 @@
+/* Squelettes : barres grises à la place d'un contenu en cours de chargement (voir scripts/core/skeleton.js) */
+@layer components {
+    .skeleton-bar {
+        @apply my-1 block h-3 w-2/3 rounded-md bg-muted/25;
+    }
+    .skeleton-bar.title { @apply h-4 w-2/5; }
+    .skeleton-bar.long { @apply w-11/12; }
+    .skeleton-bar.short { @apply w-1/3; }
+    .skeleton-bar.block-bar { @apply h-10 w-full; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .skeleton-bar { animation: skeleton-pulse 1.4s ease-in-out infinite alternate; }
+    }
+
+    /* Contenu précédent masqué, pas retiré : il revient si le chargement échoue */
+    [aria-busy="true"] > :not(.skeleton) { display: none !important; }
+}
+
+@keyframes skeleton-pulse {
+    from { opacity: 1; }
+    to { opacity: 0.4; }
+}

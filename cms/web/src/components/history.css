@@ -9,10 +9,33 @@
     }
     /* Flèche : tournée quand le détail est déplié */
     .history-arrow {
-        @apply inline-block text-muted transition-transform;
+        @apply inline-block text-muted;
     }
     .history-summary[aria-expanded="true"] .history-arrow {
         @apply rotate-90;
+    }
+    /* Détail : s'ouvre en ralentissant (ease-out), se referme en accélérant (ease-in, plus court). La marge négative
+       annule l'espace de .history-entry une fois replié. Navigateur sans interpolate-size : ouverture directe. */
+    @media (prefers-reduced-motion: no-preference) {
+        .history-details {
+            interpolate-size: allow-keywords;
+            min-height: 0; /* Sinon un élément flex ne descend pas sous la hauteur de son contenu */
+            overflow: clip;
+            transition: all 0.26s cubic-bezier(0.23, 1, 0.32, 1) allow-discrete;
+            transition-property: height, margin-top, opacity, display;
+        }
+        .history-details.hidden {
+            height: 0;
+            margin-top: -0.5rem;
+            opacity: 0;
+            transition-duration: 0.18s;
+            transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+        }
+        @starting-style {
+            .history-details { height: 0; margin-top: -0.5rem; opacity: 0; }
+        }
+        .history-arrow { transition: rotate 0.18s cubic-bezier(0.32, 0, 0.67, 0); }
+        .history-summary[aria-expanded="true"] .history-arrow { transition: rotate 0.26s cubic-bezier(0.23, 1, 0.32, 1); }
     }
     .history-entry:has(.history-summary:hover) {
         @apply border-muted;

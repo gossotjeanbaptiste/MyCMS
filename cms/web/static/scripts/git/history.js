@@ -1,6 +1,7 @@
 // MyCMS - onglet Git : historique lisible (« Marie a modifié page/tarifs.html le 12 novembre à 14:03 »)
 
 import { $, api, element, plural, toast } from "../core/dom.js";
+import { skeletonBars } from "../core/skeleton.js";
 import { buildDetails } from "./history-details.js";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
@@ -18,16 +19,26 @@ export function describe(entry) {
     return `${entry.author} a modifié ${what}${rest}`;
 }
 
+// Remplace le squelette : la hauteur part de l'actuelle, pour continuer l'ouverture sans saut (voir history.css)
+function showDetails(box, details) {
+    // Départ fixé sans transition : sinon le navigateur y voit un aller-retour, et écourte l'ouverture
+    box.style.cssText = `height: ${box.offsetHeight}px; transition: none`;
+    box.replaceChildren(details);
+    void box.offsetHeight; // Départ pris en compte avant de revenir à « auto »
+    box.style.cssText = "";
+}
+
 // Clic sur une modification : détail chargé une seule fois, puis déplié ou replié
 async function toggleDetails(item, button, hash) {
     const open = button.getAttribute("aria-expanded") !== "true";
     button.setAttribute("aria-expanded", String(open));
     let box = item.querySelector(".history-details");
     if (open && !box) {
-        box = element("div", "history-details text-muted", "Chargement…");
+        box = element("div", "history-details relative text-muted");
+        box.append(element("span", "sr-only", "Chargement…"), ...skeletonBars("title", "long", ""));
         item.append(box);
         try {
-            box.replaceChildren(buildDetails(await api("GET", `/api/git/commit/${encodeURIComponent(hash)}`)));
+            showDetails(box, buildDetails(await api("GET", `/api/git/commit/${encodeURIComponent(hash)}`)));
         } catch (e) {
             box.remove();
             button.setAttribute("aria-expanded", "false");

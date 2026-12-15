@@ -8,7 +8,7 @@ import { state } from "../core/state.js";
 const search = { matches: [], current: -1 };
 
 // Minuscules sans accents ("Équipe" trouve "equipe"), avec la position d'origine de chaque caractère
-function fold(text) {
+export function fold(text) {
     let folded = "";
     const offsets = [];
     let i = 0;

@@ -16,9 +16,11 @@ import { initPane, setPaneMode } from "./preview/pane.js";
 import { initPreview, refreshPreview } from "./preview/preview.js";
 import { initQuit, openQuitDialog } from "./quit/quit.js";
 import { initSearch } from "./editor/search.js";
+import { initSettingsMenu } from "./settings/menu.js";
 import { initSettings, loadConfig } from "./settings/settings.js";
 import { initStructure } from "./editor/structure.js";
 import { initUsers, loadUser } from "./settings/users.js";
+import { clearSkeletons } from "./core/skeleton.js";
 import { state } from "./core/state.js";
 import { initTabs } from "./core/tabs.js";
 import { checkForUpdate } from "./settings/update.js";
@@ -49,7 +51,10 @@ async function start() {
     checkForUpdate();
 }
 
-[initTabs, initSettings, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
+[initTabs, initSettings, initSettingsMenu, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
     initGit, initBranches, initBrowse, initPreview, initLogs, initHeader, initQuit].forEach((init) => init());
 
-start().catch((e) => toast(e.message, true));
+start().catch((e) => {
+    clearSkeletons();
+    toast(e.message, true);
+});

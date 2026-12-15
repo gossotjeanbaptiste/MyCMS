@@ -27,7 +27,8 @@ async function refreshSitemapInfo() {
 export function initSettings() {
     onTabOpen("settings", () => refreshSitemapInfo().catch((e) => toast(e.message, true)));
 
-    $("settings-save").addEventListener("click", (e) => withButton(e.currentTarget, async () => {
+    // Un bouton par catégorie de réglages : chacun enregistre tous les réglages
+    const save = async () => {
         await api("POST", "/api/config", {
             repo_path: $("set-repo").value.trim(),
             site_url: $("set-site-url").value.trim(),
@@ -39,7 +40,10 @@ export function initSettings() {
         await loadFiles();
         await refreshSitemapInfo();
         toast("Paramètres sauvegardés");
-    }));
+    };
+    document.querySelectorAll("[data-settings-save]").forEach((button) => {
+        button.addEventListener("click", () => withButton(button, save));
+    });
 
     $("sitemap-generate").addEventListener("click", (e) => withButton(e.currentTarget, async () => {
         toast((await api("POST", "/api/sitemap")).message);

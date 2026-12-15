@@ -12,12 +12,13 @@
     <header class="flex items-center gap-6 border-b border-line bg-surface px-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-0 max-sm:px-4 max-sm:pt-2">
         <!-- Logo horizontal (static/logo-wide.png) ; le texte reste pour les lecteurs d'écran -->
         <h1 class="shrink-0 py-1.5"><img src="/static/logo-wide.png" alt="MyCMS" width="123" height="40" class="h-10 w-auto"></h1>
-        <nav class="flex gap-1 overflow-x-auto" role="tablist">
+        <nav class="relative flex gap-1 overflow-x-auto" role="tablist">
             <button class="tab active" data-tab="git">Git</button>
             <button class="tab" data-tab="editor">Éditeur</button>
             <button class="tab" data-tab="preview">Prévisualisation</button>
             <button class="tab" data-tab="settings">Paramètres</button>
             <button class="tab" data-tab="logs">Logs</button>
+            <span id="tab-bar" class="tab-bar" aria-hidden="true"></span>
         </nav>
         <div class="ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:pb-2">
             <!-- Nouvelle version publiée sur GitHub (voir settings/update.js) -->

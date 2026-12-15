@@ -1,6 +1,7 @@
 // MyCMS - éditeur : liste des pages, ouverture, saisie, sauvegarde
 
-import { $, api, toast, withButton } from "../core/dom.js";
+import { $, api, element, toast, withButton } from "../core/dom.js";
+import { showSkeleton, skeletonBars } from "../core/skeleton.js";
 import { renderElements } from "./cards.js";
 import { renderCategories, updateCategoryDirty } from "./categories.js";
 import { clearDraft, offerDraft, scheduleDraft } from "./draft.js";
@@ -11,6 +12,17 @@ import { applySearch } from "./search.js";
 import { state } from "../core/state.js";
 
 const editor = state.editor;
+const SKELETON_CARDS = 6;
+const SKELETON_DELAY = 100; // ms
+
+// Même grille qu'une carte, sans la classe « field » (comptée par la recherche et la sauvegarde)
+function skeletonCard() {
+    const card = element("div", "skeleton-card");
+    const meta = element("div");
+    meta.append(...skeletonBars("short", ""));
+    card.append(meta, ...skeletonBars("block-bar"));
+    return card;
+}
 
 export async function loadFiles() {
     const { files } = await api("GET", "/api/files");
@@ -53,7 +65,15 @@ export async function openFile(name, { keepScroll = false } = {}) {
     }
     const scroll = keepScroll ? $("editable-list").scrollTop : 0;
     const start = performance.now();
-    const data = await api("GET", fileUrl(name));
+    // Même page rechargée (sauvegarde, pull) : son contenu reste affiché
+    const hideSkeleton = name === editor.file ? null
+        : showSkeleton($("editable-list"), skeletonCard, SKELETON_CARDS, SKELETON_DELAY);
+    let data;
+    try {
+        data = await api("GET", fileUrl(name));
+    } finally {
+        hideSkeleton?.();
+    }
     // Page mise à jour mais serveur Python lancé avant : il ne renvoie pas encore ces champs
     if (data.elements.some((e) => !("html" in e) || !Array.isArray(e.nested))) {
         throw new Error("Le serveur MyCMS tourne sur une ancienne version : fermez la fenêtre de run.bat et relancez-le.");

@@ -1,0 +1,31 @@
+/* Onglet Paramètres : menu des catégories à gauche, réglages de la catégorie choisie à droite */
+@layer components {
+    .settings {
+        @apply grid grid-cols-[230px_minmax(0,1fr)] items-start gap-5 max-md:grid-cols-1;
+    }
+    .settings-menu {
+        @apply sticky top-0 flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-2.5 max-md:relative;
+    }
+    .settings-menu button {
+        @apply relative cursor-pointer rounded-md px-2.5 py-2 text-left text-fg hover:bg-surface-2;
+    }
+    .settings-menu button[aria-current="true"] {
+        @apply bg-transparent font-semibold text-accent;
+    }
+    /* Encadré de la catégorie active, sous le texte : placé par settings/menu.js */
+    .settings-marker {
+        @apply pointer-events-none absolute inset-x-2.5 top-0 rounded-md bg-accent/15;
+    }
+    .settings-section {
+        @apply flex flex-col gap-4;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .settings-marker { transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.2s ease; }
+        .settings-section { animation: settings-enter 0.22s cubic-bezier(0.23, 1, 0.32, 1); }
+    }
+}
+
+@keyframes settings-enter {
+    from { opacity: 0; transform: translateY(8px); }
+}
