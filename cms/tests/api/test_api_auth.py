@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """Tests fonctionnels : connexion, sessions, pages de l'interface"""
 
+import os
+
 import pytest
 
 from conftest import ADMIN
@@ -107,6 +109,19 @@ def test_index_contains_every_tab_and_dialog(client):
                     'id="guide-dialog"', 'id="quit-dialog"', 'id="category-bar"', 'id="users-card"',
                     'src="/static/logo-wide.png"'):
         assert element in page
+
+
+def test_changed_template_is_reloaded(isolated_home, tmp_path):
+    """Un serveur déjà lancé ne sert pas une ancienne page avec les nouveaux scripts"""
+    from api import create_app
+    from wsgi import Resources
+    page = tmp_path / "login.html"
+    page.write_text("ancienne", encoding="utf-8")
+    test_client = create_app(Resources(tmp_path, tmp_path, tmp_path / "logo.ico"), True).test_client()
+    assert test_client.get("/login").get_data(as_text=True) == "ancienne"
+    page.write_text("nouvelle page", encoding="utf-8")
+    os.utime(page, (1, 1))
+    assert test_client.get("/login").get_data(as_text=True) == "nouvelle page"
 
 
 def test_static_files_are_served(client):

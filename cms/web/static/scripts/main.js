@@ -53,7 +53,15 @@ async function start() {
 }
 
 [initTabs, initSettings, initSettingsMenu, initTheme, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
-    initGit, initBranches, initBrowse, initPreview, initLogs, initHeader, initQuit].forEach((init) => init());
+    initGit, initBranches, initBrowse, initPreview, initLogs, initHeader, initQuit].forEach((init) => {
+    // Un module en panne n'empêche pas les suivants de marcher, « Quitter » compris
+    try {
+        init();
+    } catch (e) {
+        console.error(e);
+        toast("Une partie de l'interface n'a pas démarré : fermez MyCMS et relancez-le.", true);
+    }
+});
 
 start().catch((e) => {
     clearSkeletons();

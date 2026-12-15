@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.7.0 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.7.1 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -92,7 +92,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 - **Gras** :
   - pas de gras par défaut sur les titres : seulement `<strong>`, `<b>` ou une règle du CSS du site ;
   - on ne retire pas le gras d'un élément qui est lui-même un `<strong>` ou qui est gras via le CSS : un message l'explique à l'utilisateur.
-- **Python modifié = serveur à relancer.** Flask ne recharge pas le code. Le JS et le CSS sont relus au F5. Si le JS reçoit une réponse d'un serveur obsolète, il affiche un message pour relancer.
+- **Python modifié = serveur à relancer.** Flask ne recharge pas le code. Le JS, le CSS et les modèles HTML sont relus au F5 (`TEMPLATES_AUTO_RELOAD` : sinon un serveur déjà lancé sert d'anciennes pages avec de nouveaux scripts, et l'interface ne répond plus). Si le JS reçoit une réponse d'un serveur obsolète, il affiche un message pour relancer.
 - **Emojis dans la console** : ils plantent sur une console non UTF-8. Le logger et les scripts de compilation sont protégés contre ça ; garder cette protection.
 - **Pas de console pour les programmes lancés** : l'exe n'en a pas, et chaque `git` ou `icacls` lancé par `subprocess.run` ou `Popen` en ouvrirait une. Passer `creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)` (un test le vérifie). GitPython le fait déjà pour ses propres commandes.
 - **200 lignes au plus par fichier**, Python, JS, HTML et CSS. Au-delà, découper par fonctionnalité, dans un sous-dossier si besoin.
@@ -478,6 +478,10 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 - **Choix du thème** (Paramètres > Application, `settings/theme.js`) : automatique (celui de Windows), clair ou sombre, gardé dans le navigateur (`localStorage`, clé `mycms-theme`).
   - Chaque couleur de `theme.css` est écrite `light-dark(clair, sombre)`, et `data-theme` sur `<html>` fixe `color-scheme`. Ne pas utiliser `prefers-color-scheme` ni `dark:`, qui ignoreraient ce choix.
   - `templates/theme.html` pose le thème avant le premier affichage (petit script classique en ligne, même exception que l'écran d'ouverture), aussi sur la page de connexion.
+
+## Changements de la v2.7.1
+
+- **Interface bloquée après une mise à jour des sources, serveur lancé (corrigé)** : les modèles HTML sont relus à chaque changement, et `main.js` isole chaque `init…()` : un module en panne affiche un message, sans empêcher « Quitter » de marcher. L'application installée n'était pas touchée.
 
 ## Tests
 
