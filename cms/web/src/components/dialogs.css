@@ -7,8 +7,9 @@
     .modal[open] {
         @apply flex;
     }
+    /* outline-none : le navigateur donne le focus à cette zone défilante, et son contour dépassait en liseré blanc */
     .modal-body {
-        @apply flex min-h-0 flex-col gap-3 overflow-auto px-6 pt-5 pb-4 leading-relaxed;
+        @apply flex min-h-0 flex-col gap-3 overflow-auto outline-none px-6 pt-5 pb-4 leading-relaxed;
     }
     .modal-footer {
         @apply flex flex-wrap items-center justify-end gap-2 border-t border-line bg-surface-2 px-6 py-3;

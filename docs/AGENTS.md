@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.7.1 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.7.2 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -482,6 +482,11 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 ## Changements de la v2.7.1
 
 - **Interface bloquée après une mise à jour des sources, serveur lancé (corrigé)** : les modèles HTML sont relus à chaque changement, et `main.js` isole chaque `init…()` : un module en panne affiche un message, sans empêcher « Quitter » de marcher. L'application installée n'était pas touchée.
+
+## Changements de la v2.7.2
+
+- **Barre de l'onglet actif trop courte (corrigé)** quand Windows est à 125 % ou 150 % : elle étirait un trait d'1 px, que le navigateur arrondit à ces échelles. Elle part maintenant de 100 px (`.tab-bar`, `core/tabs.js`). Un élément étiré par `scaleX` ne doit pas partir d'1 px.
+- **Liseré blanc sur les côtés du guide (corrigé)** : c'était le contour de focus de la zone défilante (`.modal-body`), que le navigateur sélectionne à l'ouverture. Le défilement au clavier marche toujours.
 
 ## Tests
 
