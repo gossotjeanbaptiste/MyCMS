@@ -19,6 +19,15 @@ export function describe(entry) {
     return `${entry.author} a modifié ${what}${rest}`;
 }
 
+// Remplace le squelette : la hauteur part de l'actuelle, pour continuer l'ouverture sans saut (voir history.css)
+function showDetails(box, details) {
+    // Départ fixé sans transition : sinon le navigateur y voit un aller-retour, et écourte l'ouverture
+    box.style.cssText = `height: ${box.offsetHeight}px; transition: none`;
+    box.replaceChildren(details);
+    void box.offsetHeight; // Départ pris en compte avant de revenir à « auto »
+    box.style.cssText = "";
+}
+
 // Clic sur une modification : détail chargé une seule fois, puis déplié ou replié
 async function toggleDetails(item, button, hash) {
     const open = button.getAttribute("aria-expanded") !== "true";
@@ -29,7 +38,7 @@ async function toggleDetails(item, button, hash) {
         box.append(element("span", "sr-only", "Chargement…"), ...skeletonBars("title", "long", ""));
         item.append(box);
         try {
-            box.replaceChildren(buildDetails(await api("GET", `/api/git/commit/${encodeURIComponent(hash)}`)));
+            showDetails(box, buildDetails(await api("GET", `/api/git/commit/${encodeURIComponent(hash)}`)));
         } catch (e) {
             box.remove();
             button.setAttribute("aria-expanded", "false");
