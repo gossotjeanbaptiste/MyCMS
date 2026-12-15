@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.6.0 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.7.0 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -26,7 +26,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `services.py` : la classe `Services` regroupe les gestionnaires et l'état du processus (`boot_id`, prévisualisation, icône). Elle est rangée dans `app.extensions["mycms"]`, et les routes l'obtiennent avec `services()`.
 - `cms/web/templates/` : modèles Jinja.
   - `index.html` inclut `tabs/*.html` (un onglet par fichier ; `settings-users.html` est inclus par `settings.html`) et `dialogs/*.html` (guide, Quitter).
-  - `login.html` : la connexion.
+  - `login.html` : la connexion. `theme.html` : le thème, inclus dans l'en-tête des deux pages.
 - `cms/web/static/` :
   - `scripts/` : modules ES, sans framework. `main.js` (l'interface) et `login.js` (la connexion) sont les points d'entrée.
     - `core/` : `dom.js` (`$`, `api`, `toast`…), `state.js` (état partagé), `skeleton.js` (squelettes de chargement), `tabs.js` et `poller.js` (interrogation régulière du serveur).
@@ -34,7 +34,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
     - `preview/` : `pane.js` et `pane-code.js` (aperçu de l'éditeur), `preview.js` (onglet), `preview-helper.js` (injecté dans les pages du site servies par la prévisualisation).
     - `git/` : `git.js`, `branches.js` (carte Branches), `publish-checks.js` (vérification, mise en ligne, conflit), `history.js` et `history-details.js` (historique et détail d'une modification) et `browse.js` (« Parcourir… »).
     - `quit/` : `quit.js` et `quit-content.js`.
-    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `header.js` (guide, déconnexion), `menu.js` (catégories et recherche) et `logs.js`.
+    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `header.js` (guide, déconnexion), `menu.js` (catégories et recherche), `theme.js` (clair ou sombre) et `logs.js`.
   - `style.css` : généré par Tailwind, ne pas l'éditer à la main.
   - `highlight.css` : surlignage de la recherche, hors Tailwind.
   - `logo.png` : le logo carré de la page de connexion, l'image 256 px de `cms/icon/logo.ico`.
@@ -462,12 +462,22 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - Où : ouverture d'une autre page dans l'éditeur, page de l'aperçu, statut et historique de l'onglet Git au démarrage (squelettes écrits dans `git.html`), détail d'une modification et liste des utilisateurs.
   - **Jamais de squelette sans fin** : `showSkeleton()` renvoie la fonction qui le retire, à appeler dans un `finally`. Le contenu précédent est masqué (`aria-busy`), pas retiré : il revient si le chargement échoue.
   - Éditeur : rien avant 100 ms, pour ne pas clignoter. Une page rechargée (sauvegarde, pull) garde son contenu affiché.
-- **Changement d'onglet animé**, comme les pages de LMAgent (`components/transitions.css`) : les blocs de l'onglet entrent en cascade (fondu et montée, 40 ms d'écart, 0,7 s au plus) et la barre bleue glisse sous l'onglet actif (`#tab-bar`, placée par `core/tabs.js`). La cascade est en CSS seul : l'animation repart quand `.panel` redevient visible. Rien si le système demande moins de mouvement.
+- **Changement d'onglet animé**, comme les pages de LMAgent (`components/transitions.css`) : les blocs de l'onglet entrent en cascade (fondu et montée, 40 ms d'écart, 0,7 s au plus) et la barre glisse sous l'onglet actif (`#tab-bar`, placée par `core/tabs.js`). La cascade est en CSS seul : l'animation repart quand `.panel` redevient visible. Rien si le système demande moins de mouvement.
 - **Détail d'une modification de l'historique** : il se déplie en ease-out (0,26 s) et se replie en ease-in (0,18 s), comme la FAQ de LMAgent (`history.css`). `showDetails()` enchaîne la hauteur du squelette et celle du contenu sans saut.
 - **Paramètres classés par catégorie**, comme dans LMAgent : menu à gauche, une catégorie affichée à la fois (`settings/menu.js`, `components/settings.css`). Site (dossier, URL, pull, sitemap), Mon compte (profil, mot de passe), Utilisateurs (`data-admin` : administrateurs seulement) et Application (port, mise à jour, version).
   - « Chercher un réglage » montre les cartes de toutes les catégories qui contiennent le texte. Un nouveau réglage se range dans une `.card` d'une `.settings-section`.
   - Chaque bouton « Sauvegarder les paramètres » (`data-settings-save`) enregistre les réglages des deux catégories Site et Application.
 - **Profil et sitemap jamais chargés dans les Paramètres (corrigé)** : `onTabOpen` ne gardait que la dernière fonction inscrite pour un onglet, ici les utilisateurs. Le nom et l'e-mail s'affichaient vides, et « Enregistrer » les aurait effacés. Toutes les fonctions inscrites sont maintenant appelées.
+
+## Changements de la v2.7.0
+
+- **Interface aux couleurs du logo** (`src/theme.css`) : sarcelle pour l'accent (boutons, sélection, liens), corail (`--coral`) pour la barre de l'onglet actif. Les fonds et les gris restent neutres.
+  - En sombre, la sarcelle du logo serait illisible : elle est éclaircie, et le texte posé dessus est foncé (`--on-accent`, à utiliser à la place de `text-white`).
+  - Le corail ne sert pas aux textes ni aux boutons : trop proche du rouge des erreurs. Le vert « ok » tire vers le citron, pour se distinguer de l'accent.
+  - Accents vérifiés à 4,5 de contraste au moins, dans les deux thèmes (le gris `--muted` du thème clair, inchangé, est juste en dessous sur les fonds gris).
+- **Choix du thème** (Paramètres > Application, `settings/theme.js`) : automatique (celui de Windows), clair ou sombre, gardé dans le navigateur (`localStorage`, clé `mycms-theme`).
+  - Chaque couleur de `theme.css` est écrite `light-dark(clair, sombre)`, et `data-theme` sur `<html>` fixe `color-scheme`. Ne pas utiliser `prefers-color-scheme` ni `dark:`, qui ignoreraient ce choix.
+  - `templates/theme.html` pose le thème avant le premier affichage (petit script classique en ligne, même exception que l'écran d'ouverture), aussi sur la page de connexion.
 
 ## Tests
 

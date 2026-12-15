@@ -66,8 +66,8 @@
     const style = document.createElement("style");
     style.textContent = `
         .editable { cursor: pointer; }
-        .editable:hover { outline: 2px dashed rgba(37, 99, 235, 0.6); outline-offset: 2px; }
-        [data-mycms-flash] { outline: 3px solid #2563eb !important; outline-offset: 2px; }
+        .editable:hover { outline: 2px dashed rgba(15, 118, 110, 0.6); outline-offset: 2px; }
+        [data-mycms-flash] { outline: 3px solid #0f766e !important; outline-offset: 2px; }
     `;
     document.head.append(style);
 

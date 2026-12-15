@@ -46,6 +46,15 @@
             <section class="settings-section" data-category="app" hidden>
                 <h2 class="text-lg font-semibold">⚙️ Application</h2>
                 <div class="card">
+                    <span id="theme-label" class="card-title">Thème de l'interface</span>
+                    <div id="theme-choice" class="flex flex-wrap gap-2" role="group" aria-labelledby="theme-label">
+                        <button type="button" class="btn" data-theme-choice="auto">🖥️ Automatique</button>
+                        <button type="button" class="btn" data-theme-choice="light">☀️ Clair</button>
+                        <button type="button" class="btn" data-theme-choice="dark">🌙 Sombre</button>
+                    </div>
+                    <p class="text-xs text-muted">Automatique : suit le réglage clair ou sombre de Windows. Le choix s'applique tout de suite, sur ce navigateur.</p>
+                </div>
+                <div class="card">
                     <label for="set-port" class="card-title">Port de prévisualisation par défaut</label>
                     <input id="set-port" type="number" min="1" max="65535" class="input w-28">
                     <label class="mt-2 flex items-center gap-2" title="Au démarrage, une nouvelle version publiée est téléchargée et installée, puis MyCMS se relance"><input id="set-auto-update" type="checkbox" class="accent-accent"> Mise à jour automatique au démarrage</label>

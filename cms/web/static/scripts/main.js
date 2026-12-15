@@ -19,6 +19,7 @@ import { initSearch } from "./editor/search.js";
 import { initSettingsMenu } from "./settings/menu.js";
 import { initSettings, loadConfig } from "./settings/settings.js";
 import { initStructure } from "./editor/structure.js";
+import { initTheme } from "./settings/theme.js";
 import { initUsers, loadUser } from "./settings/users.js";
 import { clearSkeletons } from "./core/skeleton.js";
 import { state } from "./core/state.js";
@@ -51,7 +52,7 @@ async function start() {
     checkForUpdate();
 }
 
-[initTabs, initSettings, initSettingsMenu, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
+[initTabs, initSettings, initSettingsMenu, initTheme, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
     initGit, initBranches, initBrowse, initPreview, initLogs, initHeader, initQuit].forEach((init) => init());
 
 start().catch((e) => {
