@@ -1,6 +1,6 @@
 /* Éditeur : cartes des éléments, barre de mise en forme, texte enrichi, code de l'aperçu */
 @layer components {
-    .field {
+    .field, .skeleton-card {
         @apply grid grid-cols-[140px_1fr] gap-3 rounded-lg border border-line bg-surface px-3 py-2.5 max-sm:grid-cols-1 max-sm:gap-1.5;
     }
     .field.dirty {

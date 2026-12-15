@@ -1,6 +1,7 @@
 // MyCMS - onglet Git : historique lisible (« Marie a modifié page/tarifs.html le 12 novembre à 14:03 »)
 
 import { $, api, element, plural, toast } from "../core/dom.js";
+import { skeletonBars } from "../core/skeleton.js";
 import { buildDetails } from "./history-details.js";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short" });
@@ -24,7 +25,8 @@ async function toggleDetails(item, button, hash) {
     button.setAttribute("aria-expanded", String(open));
     let box = item.querySelector(".history-details");
     if (open && !box) {
-        box = element("div", "history-details text-muted", "Chargement…");
+        box = element("div", "history-details relative text-muted");
+        box.append(element("span", "sr-only", "Chargement…"), ...skeletonBars("title", "long", ""));
         item.append(box);
         try {
             box.replaceChildren(buildDetails(await api("GET", `/api/git/commit/${encodeURIComponent(hash)}`)));

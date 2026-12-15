@@ -28,6 +28,11 @@ export function forgetPaneElement() {
     pane.index = null;
 }
 
+// Squelette par-dessus la page : elle se charge dessous, à sa taille réelle
+function showFrameSkeleton(loading) {
+    $("preview-skeleton").classList.toggle("hidden", !loading);
+}
+
 // La page est servie par le serveur de prévisualisation (démarré si besoin), avec ?mycms-preview
 async function loadPreviewFrame() {
     const { file, hash } = state.editor;
@@ -36,6 +41,7 @@ async function loadPreviewFrame() {
     pane.frameKey = `${file}\n${hash}`;
     if (!sameFile) pane.frameScroll = 0;
     setPaneInfo(pane.frameInfo = "Chargement…");
+    showFrameSkeleton(true);
 
     let status = await api("GET", "/api/preview");
     if (!status.running) {
@@ -61,6 +67,7 @@ export function refreshPane() {
     } else if (pane.frameKey !== `${file}\n${hash}`) {
         loadPreviewFrame().catch((e) => {
             pane.frameKey = null;
+            showFrameSkeleton(false);
             setPaneInfo(pane.frameInfo = e.message);
             toast(e.message, true);
         });
@@ -91,7 +98,7 @@ function togglePane(open) {
 export function setPaneMode(mode) {
     pane.mode = mode;
     document.querySelectorAll("#side-pane [data-pane]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pane === mode)));
-    $("preview-frame").classList.toggle("hidden", mode !== "page");
+    $("preview-box").classList.toggle("hidden", mode !== "page");
     $("code-view").classList.toggle("hidden", mode !== "code");
     togglePane(true);
 }
@@ -101,6 +108,7 @@ function onFrameMessage(e) {
     if (e.source !== $("preview-frame").contentWindow || !e.data?.mycms) return;
     if (e.data.type === "ready") {
         pane.frameReady = true;
+        showFrameSkeleton(false);
         const count = state.editor.elementCount;
         pane.frameInfo = e.data.count === count
             ? "En direct · modifications non sauvegardées incluses"
@@ -148,6 +156,7 @@ export function initPane() {
     });
 
     $("preview-frame").addEventListener("load", () => {
+        showFrameSkeleton(false);
         // Page chargée sans réponse du script (bloqué par la page, ou erreur 404) : affichage simple
         if (pane.frameKey && !pane.frameReady) setPaneInfo(pane.frameInfo = "Page affichée telle qu'enregistrée : aperçu en direct indisponible");
     });

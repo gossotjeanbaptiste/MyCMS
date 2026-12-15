@@ -46,7 +46,13 @@
                 <span id="pane-info" class="ml-1 min-w-0 flex-1 truncate text-xs text-muted"></span>
                 <button id="pane-close" class="fmt" title="Fermer l'aperçu" aria-label="Fermer l'aperçu">✕</button>
             </div>
-            <iframe id="preview-frame" class="min-h-0 flex-1 rounded-md border border-line bg-white" title="Aperçu de la page"></iframe>
+            <div id="preview-box" class="relative min-h-0 flex-1">
+                <iframe id="preview-frame" class="size-full rounded-md border border-line bg-white" title="Aperçu de la page"></iframe>
+                <div id="preview-skeleton" class="absolute inset-0 hidden overflow-hidden rounded-md border border-line bg-surface p-4" aria-hidden="true">
+                    <span class="skeleton-bar block-bar mb-6"></span><span class="skeleton-bar title mb-3"></span>
+                    <span class="skeleton-bar long"></span><span class="skeleton-bar"></span><span class="skeleton-bar long"></span><span class="skeleton-bar short"></span>
+                </div>
+            </div>
             <div id="code-view" class="hidden min-h-0 flex-1 overflow-auto rounded-md bg-surface-2 py-2 font-mono text-[13px]"></div>
         </aside>
     </div>

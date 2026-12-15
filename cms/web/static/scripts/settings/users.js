@@ -1,6 +1,7 @@
 // MyCMS - Paramètres : comptes des utilisateurs (administrateurs seulement)
 
 import { $, api, element, toast, withButton } from "../core/dom.js";
+import { showSkeleton, skeletonBars } from "../core/skeleton.js";
 import { state } from "../core/state.js";
 import { onTabOpen } from "../core/tabs.js";
 
@@ -78,9 +79,21 @@ function renderUsers(users) {
     $("users-list").replaceChildren(...users.map(userRow));
 }
 
+function skeletonRow() {
+    const row = element("li", "rounded-lg border border-line px-3 py-2");
+    row.append(...skeletonBars("title"));
+    return row;
+}
+
 async function refreshUsers() {
     if (!state.user.admin) return;
-    renderUsers((await api("GET", "/api/users")).users);
+    const list = $("users-list");
+    const hideSkeleton = list.children.length ? null : showSkeleton(list, skeletonRow, 2);
+    try {
+        renderUsers((await api("GET", "/api/users")).users);
+    } finally {
+        hideSkeleton?.();
+    }
 }
 
 export function initUsers() {
