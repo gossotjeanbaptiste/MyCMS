@@ -1,10 +1,14 @@
 /* Onglets, cartes, boutons, champs, badges */
 @layer components {
     .tab {
-        @apply cursor-pointer border-b-2 border-transparent px-3.5 pt-3.5 pb-3 whitespace-nowrap text-muted hover:text-fg;
+        @apply cursor-pointer px-3.5 pt-3.5 pb-3.5 whitespace-nowrap text-muted hover:text-fg;
     }
     .tab.active {
-        @apply border-accent text-fg;
+        @apply text-fg;
+    }
+    /* Barre de l'onglet actif : un pixel de large, placé et étiré par core/tabs.js */
+    .tab-bar {
+        @apply pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-accent;
     }
 
     .panel {
