@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.5.0 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.6.0 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -29,12 +29,12 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - `login.html` : la connexion.
 - `cms/web/static/` :
   - `scripts/` : modules ES, sans framework. `main.js` (l'interface) et `login.js` (la connexion) sont les points d'entrée.
-    - `core/` : `dom.js` (`$`, `api`, `toast`…), `state.js` (état partagé), `tabs.js` et `poller.js` (interrogation régulière du serveur).
+    - `core/` : `dom.js` (`$`, `api`, `toast`…), `state.js` (état partagé), `skeleton.js` (squelettes de chargement), `tabs.js` et `poller.js` (interrogation régulière du serveur).
     - `editor/` : `editor.js` (ouverture, sauvegarde), `draft.js` (brouillon gardé dans le navigateur), `cards.js`, `input.js`, `rich-editor.js` (`buildRichEditor`, `serializeRich`), `markers.js`, `search.js`, `categories.js` (filtres par catégorie), `structure.js` (actions des cartes), `image-field.js` (carte d'une image) et `format-bar.js`.
     - `preview/` : `pane.js` et `pane-code.js` (aperçu de l'éditeur), `preview.js` (onglet), `preview-helper.js` (injecté dans les pages du site servies par la prévisualisation).
     - `git/` : `git.js`, `branches.js` (carte Branches), `publish-checks.js` (vérification, mise en ligne, conflit), `history.js` et `history-details.js` (historique et détail d'une modification) et `browse.js` (« Parcourir… »).
     - `quit/` : `quit.js` et `quit-content.js`.
-    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `header.js` (guide, déconnexion) et `logs.js`.
+    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `header.js` (guide, déconnexion), `menu.js` (catégories et recherche) et `logs.js`.
   - `style.css` : généré par Tailwind, ne pas l'éditer à la main.
   - `highlight.css` : surlignage de la recherche, hors Tailwind.
   - `logo.png` : le logo carré de la page de connexion, l'image 256 px de `cms/icon/logo.ico`.
@@ -455,6 +455,19 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - Une fois par onglet (`sessionStorage`, clé `mycms-intro`), et rien si le système demande moins de mouvement.
   - **Exception à la règle des modules ES** : un petit script classique en ligne, sans variable globale (bloc `{ }`), retire l'écran avant le premier affichage d'un onglet qui l'a déjà vu. Un module s'exécute trop tard et laisserait voir l'écran un instant.
   - `/static/logo-wide.png` fait partie des adresses publiques (`PUBLIC_PATHS`).
+
+## Changements de la v2.6.0
+
+- **Squelettes de chargement**, comme dans LMAgent : des barres grises qui pulsent (immobiles si le système demande moins de mouvement) à la place du contenu attendu (`core/skeleton.js`, `components/skeleton.css`).
+  - Où : ouverture d'une autre page dans l'éditeur, page de l'aperçu, statut et historique de l'onglet Git au démarrage (squelettes écrits dans `git.html`), détail d'une modification et liste des utilisateurs.
+  - **Jamais de squelette sans fin** : `showSkeleton()` renvoie la fonction qui le retire, à appeler dans un `finally`. Le contenu précédent est masqué (`aria-busy`), pas retiré : il revient si le chargement échoue.
+  - Éditeur : rien avant 100 ms, pour ne pas clignoter. Une page rechargée (sauvegarde, pull) garde son contenu affiché.
+- **Changement d'onglet animé**, comme les pages de LMAgent (`components/transitions.css`) : les blocs de l'onglet entrent en cascade (fondu et montée, 40 ms d'écart, 0,7 s au plus) et la barre bleue glisse sous l'onglet actif (`#tab-bar`, placée par `core/tabs.js`). La cascade est en CSS seul : l'animation repart quand `.panel` redevient visible. Rien si le système demande moins de mouvement.
+- **Détail d'une modification de l'historique** : il se déplie en ease-out (0,26 s) et se replie en ease-in (0,18 s), comme la FAQ de LMAgent (`history.css`). `showDetails()` enchaîne la hauteur du squelette et celle du contenu sans saut.
+- **Paramètres classés par catégorie**, comme dans LMAgent : menu à gauche, une catégorie affichée à la fois (`settings/menu.js`, `components/settings.css`). Site (dossier, URL, pull, sitemap), Mon compte (profil, mot de passe), Utilisateurs (`data-admin` : administrateurs seulement) et Application (port, mise à jour, version).
+  - « Chercher un réglage » montre les cartes de toutes les catégories qui contiennent le texte. Un nouveau réglage se range dans une `.card` d'une `.settings-section`.
+  - Chaque bouton « Sauvegarder les paramètres » (`data-settings-save`) enregistre les réglages des deux catégories Site et Application.
+- **Profil et sitemap jamais chargés dans les Paramètres (corrigé)** : `onTabOpen` ne gardait que la dernière fonction inscrite pour un onglet, ici les utilisateurs. Le nom et l'e-mail s'affichaient vides, et « Enregistrer » les aurait effacés. Toutes les fonctions inscrites sont maintenant appelées.
 
 ## Tests
 
