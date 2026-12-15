@@ -119,5 +119,5 @@ export async function loadUser() {
     state.user = { name: auth.username || "", admin: Boolean(auth.admin) };
     $("user-name").textContent = state.user.name;
     $("user-name").title = state.user.admin ? "Administrateur" : "Éditeur";
-    $("users-card").classList.toggle("hidden", !state.user.admin);
+    document.querySelectorAll("[data-admin]").forEach((el) => el.classList.toggle("hidden", !state.user.admin));
 }
