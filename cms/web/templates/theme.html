@@ -1,0 +1,4 @@
+<!-- Thème choisi dans les Paramètres : posé avant le premier affichage, un module s'exécuterait trop tard -->
+<script>
+    try { document.documentElement.dataset.theme = localStorage.getItem("mycms-theme") || "auto"; } catch {}
+</script>

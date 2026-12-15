@@ -2,7 +2,7 @@
    (#0F766E, #115E59) et corail (#FB7185), éclaircis ou foncés pour rester lisibles. « ok » tire vers le citron vert,
    pour ne pas se confondre avec l'accent. */
 :root {
-    color-scheme: light dark;
+    color-scheme: light dark; /* Thème de Windows, sauf choix dans les Paramètres (settings/theme.js) */
     --bg: light-dark(#f5f6f8, #16181d);
     --surface: light-dark(#ffffff, #1f2228);
     --surface-2: light-dark(#eef0f3, #2a2e36);
@@ -18,6 +18,8 @@
     --warn: light-dark(#c2410c, #fb923c);
     --hl: light-dark(#fde047, #854d0e);
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
     --color-bg: var(--bg);
