@@ -13,7 +13,7 @@ export function onTabOpen(name, loader) {
 function moveBar() {
     const bar = $("tab-bar");
     const tab = document.querySelector(".tab.active");
-    if (bar && tab) bar.style.transform = `translateX(${tab.offsetLeft}px) scaleX(${tab.offsetWidth})`;
+    if (bar && tab) bar.style.transform = `translateX(${tab.offsetLeft}px) scaleX(${tab.offsetWidth / 100})`;
     return bar;
 }
 
