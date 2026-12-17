@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.7.2 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.7.3 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -487,6 +487,13 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 
 - **Barre de l'onglet actif trop courte (corrigé)** quand Windows est à 125 % ou 150 % : elle étirait un trait d'1 px, que le navigateur arrondit à ces échelles. Elle part maintenant de 100 px (`.tab-bar`, `core/tabs.js`). Un élément étiré par `scaleX` ne doit pas partir d'1 px.
 - **Liseré blanc sur les côtés du guide (corrigé)** : c'était le contour de focus de la zone défilante (`.modal-body`), que le navigateur sélectionne à l'ouverture. Le défilement au clavier marche toujours.
+
+## Changements de la v2.7.3
+
+- **Deux failles corrigées**, trouvées en relisant tout le code. Il fallait une page du site piégée, par exemple envoyée sur GitHub par un autre contributeur.
+  - **Code du site exécuté dans MyCMS** (`rich-editor.js`), avec la session de l'utilisateur. `neutralize()` remplace les éléments actifs (`iframe`, `script`, `style`…) d'un texte éditable par des blocs fixes qui gardent leur source, et met de côté les attributs `on*` et les adresses `javascript:`. `serializeRich()` les remet dans un **document inerte** : ne pas revenir à `cloneNode`, un `onerror` s'y exécute. Tout HTML du site ou d'un brouillon passe par `buildRichEditor` ou `safeContent`, jamais par `innerHTML`.
+  - **Seconde barrière** : `Content-Security-Policy` sur chaque réponse (`api/pages.py`). Un script en ligne dans un modèle doit porter `nonce="{{ csp_nonce }}"`, et un attribut `onclick` ne marche pas.
+  - **Chemins réseau Windows** : `\\serveur\partage` dans un `href` ou un `src` faisait contacter ce serveur, avec les identifiants Windows. Toute adresse lue dans une page passe par `site_file()` (`page_finder.py`), qui contrôle le chemin **avant** tout accès au disque.
 
 ## Tests
 
