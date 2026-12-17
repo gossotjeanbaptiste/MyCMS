@@ -3,6 +3,7 @@
 
 import { toast } from "../core/dom.js";
 import { state } from "../core/state.js";
+import { safeContent } from "./rich-editor.js";
 
 const editor = state.editor;
 const draft = { timer: 0 };
@@ -71,7 +72,7 @@ export function offerDraft() {
     Object.entries(found.values).forEach(([index, value]) => {
         const field = editor.fields.get(Number(index));
         if (!field) return;
-        if (field.kind === "rich") field.el.innerHTML = value;
+        if (field.kind === "rich") field.el.replaceChildren(safeContent(value));
         else field.el.value = value;
         // Même chemin qu'une saisie : carte marquée modifiée, marqueurs, aperçu, vignette d'une image
         field.el.dispatchEvent(new Event("input", { bubbles: true }));

@@ -3,7 +3,7 @@
 import "./setup-dom.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applySiteBoldRules, buildRichEditor, fieldValue, serializeRich, VOID_TAGS } from "../static/scripts/editor/rich-editor.js";
+import { applySiteBoldRules, buildRichEditor, fieldValue, safeContent, serializeRich, VOID_TAGS } from "../static/scripts/editor/rich-editor.js";
 
 const element = (html, extra = {}) => ({ index: 3, tag: "p", html, nested: [], bold: false, ...extra });
 
@@ -32,6 +32,60 @@ test("les attributs on* ne s'exécutent pas dans l'éditeur, mais sont renvoyés
     assert.equal(span.getAttribute("data-mycms-onclick"), "alert(1)");
     // L'attribut revient en fin de balise : le serveur compare les attributs sans tenir compte de l'ordre
     assert.equal(serializeRich(editor), '<span class="a" onclick="alert(1)">clic</span>');
+});
+
+test("les éléments actifs deviennent des blocs fixes, et leur source est renvoyée", () => {
+    for (const html of ['<iframe srcdoc="<script>alert(1)</script>"></iframe>', '<iframe src="javascript:alert(1)"></iframe>',
+        '<object data="a.html"><img src="x" onerror="alert(1)"></object>', "<script>alert(1)</script>",
+        "<style>body { display: none; }</style>", '<meta http-equiv="refresh" content="0;url=https://exemple.fr">']) {
+        const { editor } = buildRichEditor(element(`Avant ${html} après`));
+        assert.equal(editor.querySelector("iframe, object, script, style, meta, img"), null, html);
+        assert.equal(editor.querySelector(".lock").contentEditable, "false");
+        assert.equal(serializeRich(editor), `Avant ${html} après`);
+    }
+});
+
+test("une adresse javascript: est mise de côté, même déguisée", () => {
+    for (const href of ["javascript:alert(1)", " JavaScript:alert(1)", "java\nscript:alert(1)"]) {
+        const { editor } = buildRichEditor(element(`<a href="${href}">x</a>`));
+        assert.equal(editor.querySelector("a").hasAttribute("href"), false);
+        assert.equal(serializeRich(editor), `<a href="${href}">x</a>`);
+    }
+});
+
+test("un onerror n'est remis que dans un document inerte", () => {
+    const { editor } = buildRichEditor(element('<img src="absente.png" onerror="alert(1)">'));
+    const original = window.Element.prototype.setAttribute;
+    const owners = [];
+    window.Element.prototype.setAttribute = function setAttribute(name, value) {
+        if (name === "onerror") owners.push(this.ownerDocument);
+        return original.call(this, name, value);
+    };
+    try {
+        assert.equal(serializeRich(editor), '<img src="absente.png" onerror="alert(1)">');
+    } finally {
+        window.Element.prototype.setAttribute = original;
+    }
+    assert.equal(owners.length, 1);
+    assert.notEqual(owners[0], document);
+    assert.equal(owners[0].defaultView, null);
+});
+
+test("un élément éditable dans un élément actif garde son marqueur", () => {
+    const { editor, locks } = buildRichEditor(element('<object><b class="editable">x</b></object>', { nested: [4] }));
+    assert.equal(locks, 0); // Dans le bloc fixe : il ne peut pas être supprimé seul
+    assert.equal(serializeRich(editor), '<object><mycms-lock data-index="4"></mycms-lock></object>');
+});
+
+test("un brouillon est rendu inoffensif, sans perdre ce qui l'était déjà", () => {
+    const { editor } = buildRichEditor(element('<iframe src="https://carte"></iframe><i onclick="a()">x</i>'));
+    const before = serializeRich(editor);
+    const draft = editor.innerHTML;
+    editor.replaceChildren(safeContent(draft));
+    assert.equal(editor.innerHTML, draft);
+    assert.equal(serializeRich(editor), before);
+    editor.replaceChildren(safeContent('<iframe srcdoc="x"></iframe><img src="x" onerror="a()">'));
+    assert.equal(editor.querySelector("iframe, [onerror]"), null);
 });
 
 test("un élément éditable imbriqué devient un bloc verrouillé, puis un marqueur", () => {
