@@ -2,6 +2,9 @@
 # -*- coding: utf-8 -*-
 """Tests de content : pages du site, extraction, extraits de code, gras du CSS, catégories"""
 
+import os
+from pathlib import Path
+
 import pytest
 
 from content.pages import css_weights
@@ -136,3 +139,39 @@ def test_subtitles_and_long_titles_are_not_merged():
 
 def test_category_without_heading_is_other():
     assert editable_categories('<p class="editable">a</p>') == ["Autres"]
+
+
+# ======= Adresses écrites dans une page =======
+
+def test_site_file_stays_in_the_site(site):
+    from content.pages.page_finder import site_file
+    page = site / "page"
+    assert site_file(site, page, "../index.html") == site / "index.html"
+    assert site_file(site, page, "/index.html") == site / "index.html"
+    for address in ("../../secret.png", "/../secret.png"):
+        assert site_file(site, page, address) is None
+
+
+@pytest.mark.skipif(os.name != "nt", reason="chemins réseau de Windows")
+@pytest.mark.parametrize("address", [r"\\serveur.invalid\partage\x.css", r"/\\serveur.invalid\partage\x.css",
+                                     r"\\?\UNC\serveur.invalid\partage\x.css", "Z:/x.css"])
+def test_network_path_is_never_opened(site, monkeypatch, address):
+    """Même resolve() ou is_file() contacterait le serveur, avec les identifiants Windows"""
+    from content.pages.css_weights import bold_info
+    from publishing.verification.checks import check_page
+    touched = []
+    for name in ("resolve", "is_file", "is_dir", "read_text"):
+        original = getattr(Path, name)
+
+        def spy(self, *args, _original=original, **kwargs):
+            if "serveur" in str(self) or str(self).startswith("Z:"):
+                touched.append(str(self))
+                return False
+            return _original(self, *args, **kwargs)
+        monkeypatch.setattr(Path, name, spy)
+    content = (f'<link rel="stylesheet" href="{address}"><style>@import "{address}";</style>'
+               f'<img src="{address}"><p class="editable">x</p>')
+    bold_info(site, "index.html", content)
+    check_page(site, "index.html", content)
+    check_page(site, "index.html", content.replace("\\", "%5C"))
+    assert touched == []

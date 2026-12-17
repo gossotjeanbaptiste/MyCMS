@@ -11,6 +11,21 @@ from pathlib import Path
 EXCLUDED_DIRS = {"node_modules", "__pycache__"}
 
 
+def site_file(repo_path, folder, address):
+    """Chemin visé par une adresse écrite dans une page (relative à folder, ou à la racine avec un / au début),
+    ou None s'il est hors du site. Contrôlé d'abord sur le texte : sous Windows, « \\\\serveur\\partage » est un
+    chemin réseau, et le moindre accès (même resolve) y enverrait les identifiants Windows de l'utilisateur"""
+    root = Path(os.path.normpath(repo_path))
+    base = root if address.startswith("/") else Path(folder)
+    path = Path(os.path.normpath(base / address.lstrip("/")))
+    try:
+        path.relative_to(root)
+        path.resolve().relative_to(root.resolve())  # Lien symbolique qui sort du site
+    except (ValueError, OSError):
+        return None
+    return path
+
+
 def find_files(repo_path, predicate):
     """Chemins relatifs (format a/b/c) des fichiers du repository qui satisfont predicate(nom)"""
     repo_path = Path(repo_path)

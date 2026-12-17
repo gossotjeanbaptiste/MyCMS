@@ -6,13 +6,13 @@ Images - Envoi d'une nouvelle image dans le site (dossier images/) et vignettes 
 
 import os
 import posixpath
-from pathlib import Path
 
 from flask import Blueprint, jsonify, request, send_file
 from werkzeug.utils import secure_filename
 
 from api.services import error, services
 from content.media.image_optimizer import optimize, size_label
+from content.pages.page_finder import site_file
 
 bp = Blueprint("media", __name__)
 
@@ -20,14 +20,6 @@ bp = Blueprint("media", __name__)
 IMAGE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 IMAGES_DIR = "images"
-
-
-def _inside(path, root):
-    try:
-        path.resolve().relative_to(root.resolve())
-        return True
-    except ValueError:
-        return False
 
 
 def _free_name(folder, filename):
@@ -79,8 +71,7 @@ def site_image():
     if s.resolve_page(page) is None or not src or "://" in src or src.startswith("//"):
         return error("Image introuvable", 404)
     root = s.repo_path()
-    base = root if src.startswith("/") else (root / page).parent
-    path = Path(os.path.normpath(base / src.lstrip("/")))
-    if not _inside(path, root) or path.suffix.lower() not in IMAGE_TYPES or not path.is_file():
+    path = site_file(root, (root / page).parent, src)
+    if path is None or path.suffix.lower() not in IMAGE_TYPES or not path.is_file():
         return error("Image introuvable", 404)
     return send_file(path)

@@ -11,6 +11,8 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from content.pages.page_finder import site_file
+
 # Balises en gras sans règle CSS (feuille du navigateur) ; les titres h1-h6 en sont exclus volontairement
 BOLD_BY_DEFAULT = {"strong", "b"}
 # Pseudo-classes d'état : la règle ne s'applique pas au texte affiché normalement
@@ -25,14 +27,6 @@ def _read(path):
         return ""
 
 
-def _inside(path, root):
-    try:
-        path.resolve().relative_to(root.resolve())
-        return True
-    except ValueError:
-        return False
-
-
 def _local(href):
     return href and not re.match(r"(?i)^([a-z][a-z0-9+.-]*:|//)", href)
 
@@ -42,14 +36,14 @@ def _collect_css(repo_path, page_path, soup):
     seen = set()
 
     def load(path, depth=0):
-        if depth > 10 or path in seen or not path.is_file() or not _inside(path, repo_path):
+        if path is None or depth > 10 or path in seen or not path.is_file():
             return ""
         seen.add(path)
         css = re.sub(r"/\*.*?\*/", "", _read(path), flags=re.S)
         imports = ""
         for match in re.finditer(r"""@import\s+(?:url\(\s*)?["']?([^"')\s;]+)["']?\s*\)?[^;]*;""", css):
             if _local(match.group(1)):
-                imports += load((path.parent / match.group(1)).resolve(), depth + 1)
+                imports += load(site_file(repo_path, path.parent, match.group(1)), depth + 1)
         return imports + css
 
     chunks = []
@@ -57,8 +51,7 @@ def _collect_css(repo_path, page_path, soup):
         if tag.name == "link" and "stylesheet" in [r.lower() for r in tag.get("rel", [])]:
             href = tag.get("href", "").split("?")[0].split("#")[0]
             if _local(href):
-                base = repo_path if href.startswith("/") else page_path.parent
-                chunks.append(load((base / href.lstrip("/")).resolve()))
+                chunks.append(load(site_file(repo_path, page_path.parent, href)))
         elif tag.name == "style":
             chunks.append(re.sub(r"/\*.*?\*/", "", tag.get_text(), flags=re.S))
     return "\n".join(chunks)
