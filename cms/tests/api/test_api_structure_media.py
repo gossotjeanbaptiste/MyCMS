@@ -3,6 +3,8 @@
 """Tests fonctionnels : dupliquer ou supprimer depuis l'éditeur, images (envoi et vignettes)"""
 
 import io
+import os
+from pathlib import Path
 
 import pytest
 
@@ -113,3 +115,14 @@ def test_new_image_is_saved_in_the_page(site_client, tarifs):
     data = load(site_client)
     assert site_client.post("/api/files/page/tarifs.html", json={"hash": data["hash"], "values": {"4": src}}).status_code == 200
     assert '<img class="editable" alt="Voiture" src="../images/nouvelle.png">' in read(tarifs)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="chemins réseau de Windows")
+def test_site_image_never_opens_a_network_path(site_client, tarifs, monkeypatch):
+    touched = []
+    original = Path.resolve
+    monkeypatch.setattr(Path, "resolve", lambda self, *a, **k: (
+        touched.append(str(self)) if "serveur" in str(self) else None) or original(self, *a, **k))
+    response = site_client.get("/api/site-image", query_string={
+        "page": "page/tarifs.html", "src": r"\\serveur.invalid\partage\x.png"})
+    assert response.status_code == 404 and touched == []

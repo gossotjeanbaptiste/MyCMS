@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 
 from content.html.html_tree import SRC_TAGS, parse
+from content.pages.page_finder import site_file
 
 # Attributs qui pointent vers un fichier du site
 LINK_ATTRIBUTES = {"a": "href", "link": "href", "img": "src", "script": "src", "iframe": "src", "source": "src"}
@@ -33,10 +34,12 @@ def _problem(page, content, node, message):
 
 
 def _local_target(repo_path, page, url):
-    """Fichier du site visé par une adresse locale, résolue comme le fait le navigateur
+    """Fichier du site visé par une adresse locale (None : hors du site), résolue comme le fait le navigateur
     (on ne remonte jamais au-dessus de la racine du site : ../images depuis index.html vise /images)"""
     path = unquote(urlsplit(urljoin(f"http://site/{page}", url)).path)
-    target = Path(repo_path) / path.lstrip("/")
+    target = site_file(repo_path, repo_path, path)
+    if target is None:
+        return None
     return target / "index.html" if path.endswith("/") or target.is_dir() else target
 
 
@@ -56,7 +59,7 @@ def _check_link(repo_path, page, url, ids):
         anchor = unquote(url[1:])
         return None if not anchor or anchor == "top" or anchor in ids else f"Ancre introuvable dans la page : {url}"
     target = _local_target(repo_path, page, url)
-    if not target.is_file():
+    if target is None or not target.is_file():
         return f"Fichier introuvable : {url}"
     # Windows ignore la casse, GitHub Pages non : Images/Logo.PNG ne trouve pas images/logo.png en ligne
     try:
