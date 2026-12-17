@@ -3,6 +3,7 @@
 """Tests fonctionnels : connexion, sessions, pages de l'interface"""
 
 import os
+import re
 
 import pytest
 
@@ -130,3 +131,17 @@ def test_static_files_are_served(client):
     response.close()
     assert response.status_code == 200 and b"initCategories" in data
     assert client.get("/static/absent.js").status_code == 404
+
+
+def test_only_mycms_scripts_can_run(app, client):
+    """Content-Security-Policy partout, et chaque script en ligne des modèles porte le nonce de sa réponse"""
+    assert "script-src 'self';" in client.get("/api/config").headers["Content-Security-Policy"]
+    nonces = set()
+    for page in (client.get("/"), app.test_client().get("/login"), app.test_client().get("/login")):
+        policy = page.headers["Content-Security-Policy"]
+        assert "unsafe-inline" not in policy
+        nonce = re.search(r"'nonce-([^']+)'", policy).group(1)
+        inline = re.findall(r"<script(?![^>]*\bsrc=)([^>]*)>", page.get_data(as_text=True))
+        assert inline and all(f'nonce="{nonce}"' in attributes for attributes in inline)
+        nonces.add(nonce)
+    assert len(nonces) == 3

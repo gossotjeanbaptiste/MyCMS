@@ -31,7 +31,7 @@
         </svg>
         <span class="intro-slogan">Modifier les textes de son site sans toucher au code.</span>
     </div>
-    <script>
+    <script nonce="{{ csp_nonce }}">
         // Script classique et non module : il retire l'écran avant le premier affichage d'un onglet qui l'a déjà vu
         {
             const intro = document.querySelector(".intro");
