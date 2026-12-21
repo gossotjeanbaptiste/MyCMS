@@ -19,6 +19,8 @@
   <img alt="Version" src="https://img.shields.io/badge/Version-2.7.3-orange">
 </p>
 
+<p align="center"><img src="docs/visuel.png" alt="Aperçu de MyCMS" width="800"></p>
+
 ---
 
 ## À propos
