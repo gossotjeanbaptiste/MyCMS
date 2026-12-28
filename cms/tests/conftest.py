@@ -7,6 +7,8 @@ Chaque test est isolé : dossier personnel temporaire (config, identifiants, log
 configuration Git temporaire (rien n'est ajouté au .gitconfig de l'utilisateur), pas de boîte de message.
 """
 
+import base64
+import json
 import os
 import socket
 import subprocess
@@ -14,6 +16,8 @@ import sys
 from pathlib import Path
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 CMS_DIR = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(CMS_DIR / "source"), str(CMS_DIR / "web")]
@@ -83,7 +87,30 @@ def git_site(site, tmp_path):
 
 
 @pytest.fixture
-def app(isolated_home):
+def make_license(monkeypatch):
+    """Crée des licences signées par une clé de test, valables par défaut pour ce poste"""
+    from core import license
+    key = Ed25519PrivateKey.generate()
+    public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    monkeypatch.setattr(license, "PUBLIC_KEY", base64.b64encode(public).decode())
+
+    def make(**fields):
+        payload = json.dumps({"holder": "Exemple SARL", "type": "commerciale", "end": None,
+                              "machines": [license.machine_code()], **fields}).encode()
+        return ".".join(base64.urlsafe_b64encode(part).decode() for part in (payload, key.sign(payload)))
+    return make
+
+
+@pytest.fixture
+def licensed(isolated_home, make_license):
+    """Licence illimitée enregistrée sur ce poste : sans elle, MyCMS est bloqué"""
+    folder = isolated_home / ".mycms"
+    folder.mkdir(exist_ok=True)
+    (folder / "licence.mycms").write_text(make_license(), encoding="utf-8")
+
+
+@pytest.fixture
+def app(licensed):
     from api import create_app
     from wsgi import Resources
     web = CMS_DIR / "web"

@@ -11,6 +11,7 @@ import { initFormatBar } from "./editor/format-bar.js";
 import { initBranches } from "./git/branches.js";
 import { initGit, refreshGitStatus } from "./git/git.js";
 import { initHeader, openGuide } from "./settings/header.js";
+import { initLicense } from "./settings/license.js";
 import { initLogs } from "./settings/logs.js";
 import { initPane, setPaneMode } from "./preview/pane.js";
 import { initPreview, refreshPreview } from "./preview/preview.js";
@@ -53,7 +54,7 @@ async function start() {
 }
 
 [initTabs, initSettings, initSettingsMenu, initTheme, initAccount, initUsers, initEditor, initDraft, initEditorInput, initSearch, initCategories, initStructure, initPane, initFormatBar,
-    initGit, initBranches, initBrowse, initPreview, initLogs, initHeader, initQuit].forEach((init) => {
+    initGit, initBranches, initBrowse, initPreview, initLogs, initLicense, initHeader, initQuit].forEach((init) => {
     // Un module en panne n'empêche pas les suivants de marcher, « Quitter » compris
     try {
         init();

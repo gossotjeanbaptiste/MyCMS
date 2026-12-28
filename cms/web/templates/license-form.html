@@ -1,0 +1,11 @@
+<!-- Licence du poste : page de blocage (license.html) et Paramètres > Application (settings/license.js) -->
+<p id="license-status" role="status"></p>
+<p>Code de ce poste : <code id="license-code" class="font-semibold select-all"></code>
+    <button id="license-copy" type="button" class="btn ml-1 px-2.5 py-1 text-xs">Copier</button></p>
+<p class="text-muted">Pour obtenir une licence, envoyez ce code à <a href="mailto:gossotjeanbaptiste@gmail.com?subject=Licence%20MyCMS" class="underline">l'auteur de MyCMS</a>.</p>
+<div id="license-import" class="hidden flex-col gap-2">
+    <label for="license-text" class="card-title">Licence reçue</label>
+    <textarea id="license-text" rows="4" class="input font-mono text-xs" spellcheck="false" autocomplete="off" placeholder="Collez ici le texte de la licence, en entier"></textarea>
+    <div><button id="license-save" type="button" class="btn btn-primary">Enregistrer la licence</button></div>
+</div>
+<p id="license-ask-admin" class="hidden text-muted">Seul un administrateur de MyCMS peut enregistrer la licence.</p>

@@ -5,7 +5,8 @@ API et pages de MyCMS : create_app() construit l'application Flask, ses services
 
 from flask import Flask
 
-from api import auth, branches, editor, media, pages, publish, repository, settings, shutdown, site, structure, users
+from api import (auth, branches, editor, license, media, pages, publish, repository, settings, shutdown, site,
+                 structure, users)
 from api.services import Services
 
 
@@ -26,7 +27,8 @@ def create_app(resources, git_found):
         # mélange anciennes pages et nouveaux scripts, et l'interface ne répond plus
         TEMPLATES_AUTO_RELOAD=True,
     )
-    for module in (auth, users, pages, settings, repository, branches, publish, editor, structure, media, site,
-                   shutdown):
+    # auth puis license : la connexion est contrôlée avant la licence
+    for module in (auth, license, users, pages, settings, repository, branches, publish, editor, structure, media,
+                   site, shutdown):
         app.register_blueprint(module.bp)
     return app

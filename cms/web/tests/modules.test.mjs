@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const SCRIPTS = fileURLToPath(new URL("../static/scripts/", import.meta.url));
 // Points d'entrée (ils démarrent l'interface) et script injecté dans les pages du site
-const NOT_IMPORTED = new Set(["main.js", "login.js", join("preview", "preview-helper.js")]);
+const NOT_IMPORTED = new Set(["main.js", "login.js", "license-page.js", join("preview", "preview-helper.js")]);
 
 function scripts(dir = SCRIPTS) {
     return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

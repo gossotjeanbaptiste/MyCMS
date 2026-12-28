@@ -7,7 +7,7 @@
 CMS local qui permet de modifier les textes d'un site statique (HTML hébergé sur GitHub / GitHub Pages) sans toucher au code. L'utilisateur final n'est pas technique : c'est la personne qui gère les textes du site. L'interface est web (Flask + Tailwind), servie en local, et distribuée sous Windows en `.exe` et en `.msi`.
 
 - Langue : interface, messages, commentaires et docstrings en **français**. Noms de variables et de fonctions en anglais.
-- Branche de travail : `web_v2`. Version courante : 2.7.3 (la 2.0.9 a été sautée).
+- Branche de travail : `web_v2`. Version courante : 2.8.0 (la 2.0.9 a été sautée).
 - **Aucun nom de client dans le dépôt** : MyCMS est une version personnelle. Pas de nom de client ni d'organisation dans le code, les tests, la doc ou les messages de commit ; utiliser des noms neutres (`MyCMS`, `exemple`, `MonSite`).
   - La règle vaut pour les **fichiers actuels et les nouveaux commits**. L'historique existant (`main`, la branche `old`, les commits qui documentent la reprise et le renommage des dossiers) vient de la version d'origine, faite pour un client : il le nomme légitimement, et il ne faut pas le réécrire.
 - Site de référence pour les tests : un vrai site local, dont le chemin se passe aux tests par `MYCMS_SITE` (voir « Tests »). Il est en CRLF, compte 17 pages, et `page/formations.html` contient 229 éléments éditables.
@@ -22,19 +22,20 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
 - `cms/web/wsgi.py` : point d'entrée WSGI. `prepare_environment()` règle les chemins et le Git portable, `create_application()` construit l'application Flask, et `wsgi.app` la fournit à la demande (rien n'est créé à l'import). Un autre serveur peut la servir : `waitress-serve --listen=127.0.0.1:5050 wsgi:app`, depuis `cms/web`.
 - `cms/web/server.py` : le lanceur, et le point d'entrée de l'exe. `main()` gère l'instance unique, l'icône et le navigateur, puis sert `wsgi.create_application()` avec **Waitress** (`THREADS = 8`). Options `--port`, `--no-browser` et `--no-tray`.
 - `cms/web/api/` : l'application Flask.
-  - `create_app()` (`__init__.py`) crée l'application et enregistre un blueprint par domaine : `auth` (connexion exigée avant chaque requête, `before_app_request`), `users` (gestion des comptes, administrateurs seulement), `pages`, `settings` (configuration, logs, choix d'un dossier), `repository` (Git), `branches` (branches du site), `publish` (vérification, mise en ligne, reprise de la version en ligne), `editor`, `structure` (dupliquer, supprimer), `media` (images), `site` (sitemap, prévisualisation) et `shutdown` (Quitter).
+  - `create_app()` (`__init__.py`) crée l'application et enregistre un blueprint par domaine : `auth` (connexion exigée avant chaque requête, `before_app_request`), `users` (gestion des comptes, administrateurs seulement), `pages`, `license` (blocage sans licence, enregistrement d'une licence), `settings` (configuration, logs, choix d'un dossier), `repository` (Git), `branches` (branches du site), `publish` (vérification, mise en ligne, reprise de la version en ligne), `editor`, `structure` (dupliquer, supprimer), `media` (images), `site` (sitemap, prévisualisation) et `shutdown` (Quitter).
   - `services.py` : la classe `Services` regroupe les gestionnaires et l'état du processus (`boot_id`, prévisualisation, icône). Elle est rangée dans `app.extensions["mycms"]`, et les routes l'obtiennent avec `services()`.
 - `cms/web/templates/` : modèles Jinja.
   - `index.html` inclut `tabs/*.html` (un onglet par fichier ; `settings-users.html` est inclus par `settings.html`) et `dialogs/*.html` (guide, Quitter).
+  - `license.html` : la page affichée sans licence valable ; `license-form.html` : le formulaire, repris dans les Paramètres.
   - `login.html` : la connexion. `theme.html` : le thème, inclus dans l'en-tête des deux pages.
 - `cms/web/static/` :
-  - `scripts/` : modules ES, sans framework. `main.js` (l'interface) et `login.js` (la connexion) sont les points d'entrée.
+  - `scripts/` : modules ES, sans framework. `main.js` (l'interface), `login.js` (la connexion) et `license-page.js` (la page de licence) sont les points d'entrée.
     - `core/` : `dom.js` (`$`, `api`, `toast`…), `state.js` (état partagé), `skeleton.js` (squelettes de chargement), `tabs.js` et `poller.js` (interrogation régulière du serveur).
     - `editor/` : `editor.js` (ouverture, sauvegarde), `draft.js` (brouillon gardé dans le navigateur), `cards.js`, `input.js`, `rich-editor.js` (`buildRichEditor`, `serializeRich`), `markers.js`, `search.js`, `categories.js` (filtres par catégorie), `structure.js` (actions des cartes), `image-field.js` (carte d'une image) et `format-bar.js`.
     - `preview/` : `pane.js` et `pane-code.js` (aperçu de l'éditeur), `preview.js` (onglet), `preview-helper.js` (injecté dans les pages du site servies par la prévisualisation).
     - `git/` : `git.js`, `branches.js` (carte Branches), `publish-checks.js` (vérification, mise en ligne, conflit), `history.js` et `history-details.js` (historique et détail d'une modification) et `browse.js` (« Parcourir… »).
     - `quit/` : `quit.js` et `quit-content.js`.
-    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `header.js` (guide, déconnexion), `menu.js` (catégories et recherche), `theme.js` (clair ou sombre) et `logs.js`.
+    - `settings/` : `settings.js`, `account.js` (« Mon compte »), `users.js` (compte connecté, carte Utilisateurs), `update.js` (nouvelle version), `license.js` (licence et bandeau), `header.js` (guide, déconnexion), `menu.js` (catégories et recherche), `theme.js` (clair ou sombre) et `logs.js`.
   - `style.css` : généré par Tailwind, ne pas l'éditer à la main.
   - `highlight.css` : surlignage de la recherche, hors Tailwind.
   - `logo.png` : le logo carré de la page de connexion, l'image 256 px de `cms/icon/logo.ico`.
@@ -46,6 +47,7 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
     - `auth/` : `auth_manager.py` (comptes, rôles, profil ; empreinte par défaut de Werkzeug : scrypt depuis la 3.0, pbkdf2 avant) et `auth_file.py` (`auth.json` verrouillé, reprise de l'ancien format) ;
     - `storage/` : `data_dir.py` (dossier `~/.mycms`, caché, et verrouillage de fichiers) et `config_manager.py` (`config.json`) ;
     - `logs/` : `logger.py` et `log_buffer.py` (journal numéroté) ;
+    - `license.py` : licence signée, code du poste ;
     - `updates.py` : nouvelle version sur GitHub, téléchargement vérifié de son `.msi`.
   - `content/` :
     - `html/` : `html_tree.py` (arbre HTML avec les positions exactes dans le fichier), `hybrid_saver.py` et `node_diff.py` (la sauvegarde hybride), `html_manager.py` (extraction des `.editable`, `apply_editable_html`, extraits de code) ;
@@ -494,6 +496,18 @@ Un dossier par fonctionnalité, des fichiers de **200 lignes au plus**, et **pas
   - **Code du site exécuté dans MyCMS** (`rich-editor.js`), avec la session de l'utilisateur. `neutralize()` remplace les éléments actifs (`iframe`, `script`, `style`…) d'un texte éditable par des blocs fixes qui gardent leur source, et met de côté les attributs `on*` et les adresses `javascript:`. `serializeRich()` les remet dans un **document inerte** : ne pas revenir à `cloneNode`, un `onerror` s'y exécute. Tout HTML du site ou d'un brouillon passe par `buildRichEditor` ou `safeContent`, jamais par `innerHTML`.
   - **Seconde barrière** : `Content-Security-Policy` sur chaque réponse (`api/pages.py`). Un script en ligne dans un modèle doit porter `nonce="{{ csp_nonce }}"`, et un attribut `onclick` ne marche pas.
   - **Chemins réseau Windows** : `\\serveur\partage` dans un `href` ou un `src` faisait contacter ce serveur, avec les identifiants Windows. Toute adresse lue dans une page passe par `site_file()` (`page_finder.py`), qui contrôle le chemin **avant** tout accès au disque.
+
+## Changements de la v2.8.0
+
+- **Licence par poste, avec blocage** (`core/license.py`, `api/license.py`) : sans licence valable pour le poste (absente, modifiée, autre poste, expirée), `/` affiche `license.html` et l'API répond 403. Restent possibles : se connecter, enregistrer une licence (administrateur), quitter. Demandé par l'auteur, y compris sans licence du tout : sinon il suffirait de supprimer le fichier.
+  - Une licence est un texte signé en Ed25519 (`cryptography`), vérifié hors ligne : titulaire, type, codes des postes, date de fin (dernier jour valable, ou illimitée). Elle est gardée dans `~/.mycms/licence.mycms`, pas dans `config.json`, que « Réinitialiser » efface.
+  - Code du poste : empreinte de `MachineGuid` (registre Windows). Il change si Windows est réinstallé.
+  - État calculé **au démarrage et à l'import seulement** : une licence qui expire en cours de travail n'empêche ni de sauvegarder ni de quitter. Bandeau dans les 30 derniers jours.
+  - Réponse 403 et non 401, que `api()` prend pour une session expirée.
+  - **Outil de création privé, jamais dans le dépôt** (demande de l'auteur) : l'application, la clé privée et le registre des licences sont dans `~/.mycms-licences`, sur son poste. **Ne jamais les commiter**, ni changer `PUBLIC_KEY` : toutes les licences existantes seraient refusées.
+  - Ne pas ajouter de variable d'environnement ni d'option pour contourner le blocage. Les tests signent leur licence avec leur propre clé (`make_license` et `licensed` dans `conftest.py`).
+  - **L'exe est lancé après sa compilation** (`exe_starts`, `build_exe.py`) : s'il ne répond pas, la compilation échoue et aucun `.msi` n'est publié. Le premier essai plantait : sous Python 3.15, `cryptography` a besoin de `python3t.dll`, que `mycms.spec` ajoute.
+  - Limite connue : le code est public, une version modifiée peut retirer le contrôle. La protection juridique reste le contrat.
 
 ## Tests
 

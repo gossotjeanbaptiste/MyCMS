@@ -14,6 +14,7 @@ from flask import current_app, jsonify
 from content.html.html_manager import HTMLManager
 from content.pages.page_finder import find_html_pages
 from core.auth.auth_manager import AuthManager
+from core.license import License
 from core.storage.config_manager import ConfigManager
 from core.logs.log_buffer import LogBuffer
 from core.logs.logger import Logger
@@ -31,6 +32,7 @@ class Services:
         self.git_found = git_found
         self.config = ConfigManager()
         self.auth = AuthManager(self.config.config_dir)
+        self.license = License(self.config.config_dir)
         self.logger = Logger()
         self.git = GitManager(self.logger)
         self.html = HTMLManager(self.logger)
