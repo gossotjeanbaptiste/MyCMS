@@ -57,6 +57,8 @@ Tout ce qui n'est pas expressément accordé ci-dessus reste réservé au Concé
 
 Le Licencié n'acquiert aucun droit de propriété sur le Logiciel.
 
+**Licence technique.** À partir de la version 2.8.0, le Logiciel ne fonctionne que sur les postes désignés par un fichier de licence remis par le Concédant. Pour l'obtenir, le Licencié communique le code affiché par le Logiciel sur chaque poste, dans la limite du nombre de postes ci-dessus. En l'absence de licence valable, ou après sa date de fin, le Logiciel est bloqué ; les fichiers des sites du Licencié restent accessibles sur ses postes. Pendant la durée du contrat, le Concédant remet sans frais une nouvelle licence en cas de renouvellement, de remplacement d'un poste ou de réinstallation de Windows. Le Licencié s'interdit de contourner ce contrôle.
+
 **Interopérabilité.** L'intégralité du code source du Logiciel est publiée et consultable à l'adresse suivante : https://github.com/gossotjeanbaptiste/MyCMS. Les informations nécessaires à l'interopérabilité du Logiciel avec d'autres logiciels, et plus généralement à la compréhension de son fonctionnement, ont donc été rendues facilement et rapidement accessibles au sens de l'article L. 122-6-1, IV, du Code de la propriété intellectuelle. En conséquence, la faculté de décompilation prévue par cet article ne s'applique pas, et le Licencié s'interdit toute décompilation ou tout désassemblage du Logiciel. Le Licencié conserve le droit d'observer, d'étudier et de tester le fonctionnement du Logiciel dans le cadre de son usage interne (article L. 122-6-1, III, du même code).
 
 ## Article 4 - Exclusivité, durée et territoire
