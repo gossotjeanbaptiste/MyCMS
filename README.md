@@ -16,7 +16,7 @@
   <img alt="Waitress" src="https://img.shields.io/badge/Serveur-Waitress-2e2e2e">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-.msi-0078d4?logo=windows&logoColor=white">
   <img alt="Licence" src="https://img.shields.io/badge/Licence-PolyForm%20Noncommercial-blue">
-  <img alt="Version" src="https://img.shields.io/badge/Version-2.7.3-orange">
+  <img alt="Version" src="https://img.shields.io/badge/Version-2.8.0-orange">
 </p>
 
 ---
@@ -48,8 +48,9 @@ Toute la documentation technique (architecture, règles de sauvegarde, API, test
 
 1. Télécharger `MyCMS-<version>.msi` et le lancer. Il installe MyCMS, crée les raccourcis (menu Démarrer et bureau) et embarque Git : ni Python ni Git ne sont nécessaires.
 2. Au premier lancement, créer le compte administrateur : un identifiant et un mot de passe de 8 caractères minimum.
-3. Onglet **Git** → **Récupérer le site depuis GitHub** : coller l'adresse du dépôt, puis **Cloner**. GitHub peut demander de se connecter dans le navigateur.
-4. Onglet **Éditeur** : choisir une page, modifier, **Sauvegarder**, puis **Push** dans l'onglet Git pour publier.
+3. Enregistrer la **licence** du poste : MyCMS affiche un code à envoyer à l'auteur (voir [Contact](#contact)), qui renvoie la licence à coller. Sans licence valable, MyCMS reste bloqué. Un usage non commercial est gratuit, mais demande aussi une licence.
+4. Onglet **Git** → **Récupérer le site depuis GitHub** : coller l'adresse du dépôt, puis **Cloner**. GitHub peut demander de se connecter dans le navigateur.
+5. Onglet **Éditeur** : choisir une page, modifier, **Sauvegarder**, puis **Push** dans l'onglet Git pour publier.
 
 Le guide intégré (bouton **Guide**) reprend ces étapes : Récupérer → Modifier → Vérifier → Publier → Quitter.
 
@@ -63,7 +64,7 @@ Lancer MyCMS depuis les sources (Python 3.13) :
 scripts\run.bat
 ```
 
-Sous Windows, `scripts\run.bat` installe les dépendances si besoin puis lance l'interface sur le port 5050. L'application est servie par Waitress à travers `cms/web/wsgi.py`, que tout serveur WSGI peut utiliser (`waitress-serve wsgi:app`).
+Le blocage sans licence s'applique aussi depuis les sources. Sous Windows, `scripts\run.bat` installe les dépendances si besoin puis lance l'interface sur le port 5050. L'application est servie par Waitress à travers `cms/web/wsgi.py`, que tout serveur WSGI peut utiliser (`waitress-serve wsgi:app`).
 
 Tests (pytest et `node --test`), à lancer avant chaque commit :
 
@@ -94,5 +95,5 @@ Un [**exemple de contrat de licence commerciale**](https://app.notion.com/p/Cont
 ## Crédits & Licences
 
 - MyCMS est publié sous licence **[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)** (voir [LICENSE.md](LICENSE.md)). Vous pouvez l'utiliser, le modifier et le partager **sans but commercial**, en gardant la mention de copyright. **Toute vente ou tout usage commercial est réservé à son auteur**, Jean-Baptiste GOSSOT : pour une licence commerciale, voir [Contact](#contact).
-- MyCMS s'appuie sur [Flask](https://flask.palletsprojects.com/), [Waitress](https://docs.pylonsproject.org/projects/waitress/), [GitPython](https://github.com/gitpython-developers/GitPython), [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/), [pystray](https://github.com/moses-palmer/pystray), [Pillow](https://python-pillow.org/) et [Tailwind CSS](https://tailwindcss.com/), chacun sous sa propre licence.
+- MyCMS s'appuie sur [Flask](https://flask.palletsprojects.com/), [Waitress](https://docs.pylonsproject.org/projects/waitress/), [GitPython](https://github.com/gitpython-developers/GitPython), [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/), [pystray](https://github.com/moses-palmer/pystray), [Pillow](https://python-pillow.org/), [cryptography](https://cryptography.io/) et [Tailwind CSS](https://tailwindcss.com/), chacun sous sa propre licence.
 - L'installeur embarque **MinGit** ([Git for Windows](https://gitforwindows.org/)), distribué sous licence GPLv2.
