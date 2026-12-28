@@ -5,11 +5,16 @@ Script pour compiler l'application en .exe avec PyInstaller
 À exécuter après avoir installé les dépendances de compilation : pip install -r cms/requirements-build.txt
 """
 
+import json
+import os
+import shutil
+import socket
 import subprocess
 import sys
+import tempfile
+import time
+import urllib.request
 from pathlib import Path
-import shutil
-import os
 
 
 def kill_exe_process():
@@ -52,6 +57,33 @@ def build_css(project_root):
         subprocess.check_call([npm, "run", "build:css"], cwd=web_dir)
     except subprocess.CalledProcessError as e:
         print(f"⚠️  Compilation du CSS impossible ({e}) : le CSS déjà compilé sera utilisé")
+
+
+def exe_starts(exe_path):
+    """Lancer l'exécutable avec un profil vide : la page de connexion doit répondre. Un module ou une DLL oubliés
+    ne se voient qu'à l'exécution, et la mise à jour automatique installerait l'exécutable cassé partout"""
+    print("\n🔎 Vérification du démarrage de l'exécutable...")
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        data = Path(profile) / ".mycms"
+        data.mkdir()
+        (data / "config.json").write_text(json.dumps({"auto_update": False}), encoding="utf-8")
+        process = subprocess.Popen([str(exe_path), "--port", str(port), "--no-browser", "--no-tray"],
+                                   env={**os.environ, "USERPROFILE": profile})
+        try:
+            deadline = time.monotonic() + 60
+            while time.monotonic() < deadline and process.poll() is None:
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/login", timeout=5) as response:
+                        return response.status == 200
+                except OSError:
+                    time.sleep(1)
+            return False
+        finally:
+            # /T : l'exécutable lance un second processus, qui sert l'interface
+            subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True)
 
 
 def compile_to_exe(dist_dir=None):
@@ -99,6 +131,9 @@ def compile_to_exe(dist_dir=None):
             shutil.rmtree(build_dir)
             print("🧹 Dossier build supprimé")
         exe_path = dist_dir / "MyCMS.exe"
+        if not exe_starts(exe_path):
+            print("\n❌ L'exécutable compilé ne démarre pas : il ne faut pas le distribuer")
+            return False
         print("\n✅ Compilation de l'exécutable réussie!")
         if not for_installer:
             print(f"\n📦 L'exécutable se trouve dans: {exe_path}")
