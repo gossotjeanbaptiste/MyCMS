@@ -5,21 +5,26 @@ Compile le serveur Flask + l'interface web en un exécutable Windows
 """
 
 import os
+import sys
 
 block_cipher = None
+
+# DLL dont cryptography a besoin à partir de Python 3.15, dans un dossier où PyInstaller ne la cherche pas
+_abi_dll = os.path.join(sys.base_prefix, 'abi3t-compat', 'python3t.dll')
+PYTHON_ABI_DLL = [(_abi_dll, '.')] if os.path.exists(_abi_dll) else []
 
 a = Analysis(
     ['../web/server.py'],
     # Les paquets de cms/source (core, content, publishing, desktop) et cms/web (api) sont importés
     # par nom depuis server.py (pathex est relatif au dossier courant, d'où SPECPATH = dossier de ce fichier)
     pathex=[os.path.join(SPECPATH, '..', 'source'), os.path.join(SPECPATH, '..', 'web')],
-    binaries=[],
+    binaries=PYTHON_ABI_DLL,
     # Interface web (modèles HTML, JS, CSS Tailwind compilé) et icône
     datas=[('../web/static', 'static'), ('../web/templates', 'templates'), ('../icon', 'icon')],
     hiddenimports=[
-        'api', 'api.auth', 'api.branches', 'api.editor', 'api.pages', 'api.repository', 'api.services',
+        'api', 'api.auth', 'api.branches', 'api.editor', 'api.license', 'api.pages', 'api.repository', 'api.services',
         'api.media', 'api.publish', 'api.settings', 'api.shutdown', 'api.site', 'api.structure', 'api.users',
-        'version', 'core.updates',
+        'version', 'core.license', 'core.updates',
         'core.auth.auth_file', 'core.auth.auth_manager', 'core.logs.log_buffer', 'core.logs.logger',
         'core.storage.config_manager', 'core.storage.data_dir',
         'content.media.image_optimizer',

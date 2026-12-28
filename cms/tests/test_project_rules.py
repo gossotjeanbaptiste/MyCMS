@@ -21,7 +21,7 @@ PYTHON_MODULES = sorted(path for path in SOURCES if path.suffix == ".py" and pat
                         and path.parent.name != "web")
 # Nom du paquet (requirements.txt) -> nom du module importé
 MODULE_OF = {"flask": "flask", "waitress": "waitress", "beautifulsoup4": "bs4", "gitpython": "git", "pystray": "pystray",
-             "pillow": "PIL", "pytest": "pytest"}
+             "pillow": "PIL", "cryptography": "cryptography", "pytest": "pytest"}
 
 
 def name(path):
